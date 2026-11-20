@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Lora } from "next/font/google";
 import "./globals.css";
 import "@/features/ui-layout/classic/classic.css";
 import "@/features/ui-layout/modern/modern.css";
@@ -11,19 +10,14 @@ import { WorkspaceNavigation } from "@/components/workspaces/WorkspaceNavigation
 import { AppShellProvider } from "@/context/AppShellContext";
 import { I18nClientBridge } from "@/i18n/I18nClientBridge";
 
-// Geist matches the public site (deeptutor.info) and stays crisp at the
-// small UI sizes the composer/toolbars use, unlike the rounder Jakarta.
-const fontSans = Geist({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-sans",
-});
-
-const fontSerif = Lora({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-serif",
-});
+// Offline builds cannot reach Google Fonts, so Geist/Lora are replaced by
+// local system stacks that keep the same CSS variable names.
+const fontVars = {
+  "--font-sans":
+    'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif',
+  "--font-serif":
+    'ui-serif, Georgia, Cambria, "Times New Roman", "Songti SC", SimSun, serif',
+} as React.CSSProperties;
 
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
@@ -49,7 +43,7 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${fontSans.variable} ${fontSerif.variable}`}
+      style={fontVars}
     >
       <head>
         <ThemeScript />
