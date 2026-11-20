@@ -48,6 +48,7 @@ from deeptutor.knowledge.kb_types import (
     KIWIX_KB_TYPE,
     LIGHTRAG_SERVER_KB_TYPE,
     SUBAGENT_KB_TYPE,
+    WEKNORA_KB_TYPE,
     external_root_of,
 )
 
@@ -72,6 +73,7 @@ UNAVAILABLE_MISSING = "missing"
 _NON_DOCUMENT_KB_TYPES: dict[str, str] = {
     LIGHTRAG_SERVER_KB_TYPE: UNAVAILABLE_REMOTE,
     IMA_KB_TYPE: UNAVAILABLE_REMOTE,
+    WEKNORA_KB_TYPE: UNAVAILABLE_REMOTE,
     KIWIX_KB_TYPE: UNAVAILABLE_REMOTE,
     SUBAGENT_KB_TYPE: UNAVAILABLE_AGENT,
 }
@@ -92,10 +94,21 @@ def _ima_inventory(entry: Mapping[str, Any]) -> tuple[list[str], bool] | None:
     return list(inventory.documents), inventory.complete
 
 
+def _weknora_inventory(entry: Mapping[str, Any]) -> tuple[list[str], bool] | None:
+    """List a connected WeKnora base through its own document listing."""
+    from deeptutor.services.rag.pipelines.weknora.inventory import read_inventory
+
+    inventory = read_inventory(entry)
+    if inventory is None:
+        return None
+    return list(inventory.documents), inventory.complete
+
+
 # Connected KB types whose inventory is readable over their API. Imported lazily
 # inside each reader so this module stays free of service-layer imports.
 _REMOTE_INVENTORY_READERS: dict[str, RemoteInventoryReader] = {
     IMA_KB_TYPE: _ima_inventory,
+    WEKNORA_KB_TYPE: _weknora_inventory,
 }
 
 

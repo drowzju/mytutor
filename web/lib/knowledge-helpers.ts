@@ -354,6 +354,10 @@ export const kbDetailSections = (kb: KnowledgeBase): KbDetailSection[] =>
     ? ["devices", "settings"]
     : kb.metadata?.type === "kiwix"
       ? ["kiwix", "settings"]
+    : kb.metadata?.type === "weknora"
+      // Documents stay in WeKnora: the Files tab becomes a read-only listing
+      // and none of the upload/link/index sections apply.
+      ? ["files", "settings"]
     : KB_DETAIL_SECTIONS.filter(
         (section) => section !== "devices" && section !== "kiwix" && (section !== "folders" || !kb.metadata?.type),
       );

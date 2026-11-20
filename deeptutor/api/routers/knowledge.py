@@ -3184,6 +3184,87 @@ async def list_kb_raw_files(kb_name: str):
     return {"files": files}
 
 
+@router.get("/knowledge-bases/{kb_name}/external-documents")
+async def list_kb_external_documents(
+    kb_name: str,
+    page: int = 1,
+    page_size: int = 50,
+    keyword: str = "",
+):
+    """Read-only document listing for a WeKnora-hosted knowledge base.
+
+    Documents stay in WeKnora; this proxies one page of its listing so the KB
+    detail page can show what the base contains without copying anything.
+    """
+    from deeptutor.knowledge.kb_types import WEKNORA_KB_TYPE
+    from deeptutor.services.rag.pipelines.weknora.config import (
+        WeKnoraNotConfiguredError,
+        config_from_entry,
+    )
+    from deeptutor.services.rag.pipelines.weknora.inventory import (
+        WeKnoraInventoryClient,
+    )
+
+    manager = _overridden_kb_manager()
+    if manager is not None:
+        resolved_name = _resolve_registered_kb_name(manager, kb_name)
+    else:
+        resource = resolve_kb(kb_name)
+        manager = manager_for_resource(resource)
+        resolved_name = resource.name
+    entry = _load_kb_entry_or_404(manager, resolved_name)
+    if str(entry.get("type") or "") != WEKNORA_KB_TYPE:
+        raise HTTPException(
+            status_code=409,
+            detail="This knowledge base is not hosted in WeKnora.",
+        )
+    try:
+        config = config_from_entry(entry)
+    except WeKnoraNotConfiguredError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    page = max(1, int(page))
+    page_size = max(1, min(int(page_size), 200))
+    keyword = keyword.strip()
+    client = WeKnoraInventoryClient(config, timeout=15.0)
+    try:
+        items, total = await asyncio.to_thread(
+            client.list_knowledge_sync,
+            config.knowledge_base_id,
+            page=page,
+            page_size=page_size,
+            keyword=keyword,
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Could not read the WeKnora document list: {exc}",
+        ) from exc
+
+    documents = [
+        {
+            "id": str(item.get("id") or ""),
+            "name": str(item.get("title") or item.get("file_name") or item.get("id") or ""),
+            "file_name": str(item.get("file_name") or ""),
+            "folder": str(item.get("folder_path") or "").strip("/"),
+            "size": item.get("file_size") if isinstance(item.get("file_size"), int) else 0,
+            "type": str(item.get("file_type") or item.get("type") or ""),
+            "status": str(item.get("parse_status") or ""),
+            "created_at": str(item.get("created_at") or ""),
+            "updated_at": str(item.get("updated_at") or ""),
+        }
+        for item in items
+    ]
+    return {
+        "provider": WEKNORA_KB_TYPE,
+        "total": total if isinstance(total, int) else len(documents),
+        "page": page,
+        "page_size": page_size,
+        "keyword": keyword,
+        "documents": documents,
+    }
+
+
 class CreateFolderPayload(BaseModel):
     path: str
 

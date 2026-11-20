@@ -45,6 +45,7 @@ import KbStatusBadge from "./KbStatusBadge";
 import KbTaskLogs from "./KbTaskLogs";
 import KbIndexingRun from "./KbIndexingRun";
 import KbFilesTab from "./KbFilesTab";
+import KbExternalDocumentsSection from "./KbExternalDocumentsSection";
 import KbDocumentsSection from "./KbDocumentsSection";
 import KbIndexVersionsSection from "./KbIndexVersionsSection";
 import KbSettingsSection from "./KbSettingsSection";
@@ -167,7 +168,10 @@ export default function KnowledgeBaseDetail({
     ? t("MarginNote 4")
     : kb.statistics?.rag_provider || "llamaindex";
   const pageIndexProvider =
-    isMarginNote || kb.metadata?.type === "kiwix" || !providerUsesEmbeddingMetadata(provider);
+    isMarginNote ||
+    kb.metadata?.type === "kiwix" ||
+    kb.metadata?.type === "weknora" ||
+    !providerUsesEmbeddingMetadata(provider);
   const embeddingLabel = meta.embedding_model
     ? typeof meta.embedding_dim === "number"
       ? `${meta.embedding_model} · ${meta.embedding_dim}${t("d")}`
@@ -314,10 +318,16 @@ export default function KnowledgeBaseDetail({
 
       {/* Body */}
       <KbTaskLogs key={knowledgeBaseRef(kb)} kb={kb} task={task} />
-      <KbIndexingRun key={`run-${knowledgeBaseRef(kb)}`} kbName={knowledgeBaseRef(kb)} readOnly={kb.read_only} />
+      {kb.metadata?.type !== "weknora" && (
+        <KbIndexingRun key={`run-${knowledgeBaseRef(kb)}`} kbName={knowledgeBaseRef(kb)} readOnly={kb.read_only} />
+      )}
       <div className="min-h-0 flex-1 overflow-hidden">
         {activeSection === "files" ? (
-          <KbFilesTab key={knowledgeBaseRef(kb)} kb={kb} task={task} />
+          kb.metadata?.type === "weknora" ? (
+            <KbExternalDocumentsSection key={knowledgeBaseRef(kb)} kbName={knowledgeBaseRef(kb)} />
+          ) : (
+            <KbFilesTab key={knowledgeBaseRef(kb)} kb={kb} task={task} />
+          )
         ) : (
           <div className="h-full overflow-y-auto px-6 py-5">
             <div className={fullBleed ? "" : "mx-auto max-w-3xl"}>
