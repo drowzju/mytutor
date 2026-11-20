@@ -71,7 +71,9 @@ class WeKnoraClient:
 
         if resp.status_code >= 400:
             preview = bytes(body[:300]).decode("utf-8", errors="replace")
-            raise WeKnoraAPIError(f"WeKnora returned {resp.status_code}: {preview}")
+            raise WeKnoraAPIError(
+                f"WeKnora returned {resp.status_code} for {resp.request.url}: {preview}"
+            )
         try:
             data = json.loads(body)
         except Exception as exc:
@@ -84,6 +86,14 @@ class WeKnoraClient:
         data = (await self._request_json("GET", "/api/v1/knowledge-bases")).get("data")
         if not isinstance(data, list) or not all(isinstance(item, dict) for item in data):
             raise WeKnoraAPIError("WeKnora returned an unexpected knowledge-base list.")
+        return data
+
+    async def get_knowledge_base(self, knowledge_base_id: str) -> dict[str, Any]:
+        data = (
+            await self._request_json("GET", f"/api/v1/knowledge-bases/{knowledge_base_id}")
+        ).get("data")
+        if not isinstance(data, dict):
+            raise WeKnoraAPIError("WeKnora returned an unexpected knowledge-base payload.")
         return data
 
     async def search(self, query: str) -> list[dict[str, Any]]:

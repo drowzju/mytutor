@@ -67,7 +67,21 @@ async def probe_weknora(
     probe.credentials_ok = True
     matches = [item for item in knowledge_bases if str(item.get("id") or "") == knowledge_base_id]
     if not matches:
-        probe.error = f"Knowledge base {knowledge_base_id} is not visible to this WeKnora API key."
+        # A key scoped to a single knowledge base can return an empty list while
+        # still allowing that base to be read and searched directly. Fetch it by
+        # id before reporting it as missing.
+        try:
+            knowledge_base = await client.get_knowledge_base(knowledge_base_id)
+        except Exception as exc:
+            probe.error = (
+                f"Knowledge base {knowledge_base_id} is not visible to this WeKnora "
+                f"API key ({exc})."
+            )
+            return probe
+        name = str(knowledge_base.get("name") or "").strip()
+        probe.knowledge_base_found = True
+        probe.knowledge_base_name = name or None
+        probe.ok = True
         return probe
 
     probe.knowledge_base_found = True
