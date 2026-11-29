@@ -6683,5 +6683,14 @@
   "Position": "Position",
   "Action": "Action",
   "Conversation IDs (optional)": "Conversation IDs (optional)",
-  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle."
+  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.",
+  "Trash": "Кошик",
+  "Delete forever": "Видалити назавжди",
+  "Trash is empty": "Кошик порожній",
+  "Back to notebook": "Повернутися до блокнота",
+  "Move to trash": "Перемістити до кошика",
+  "Move {{page}} to trash": "Перемістити «{{page}}» до кошика",
+  "Deleted pages wait here. Restore one, or erase it for good.": "Видалені сторінки чекають тут. Відновіть одну або видаліть її назавжди.",
+  "Pages you delete from the notebook will show up here.": "Сторінки, які ви видалите з блокнота, з’являться тут.",
+  "This page and its subpages will be erased. This cannot be undone.": "Цю сторінку та її підсторінки буде видалено назавжди. Цю дію неможливо скасувати."
 }

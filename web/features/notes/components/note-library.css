@@ -394,3 +394,118 @@
   text-align: center;
   color: #dc2626;
 }
+
+/* ---- Trash ------------------------------------------------------------- */
+.dt-trash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dt-trash-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  transition: background-color 100ms;
+}
+.dt-trash-row:hover {
+  background: var(--secondary);
+}
+.dt-trash-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.dt-trash-body {
+  flex: 1;
+  min-width: 0;
+}
+.dt-trash-body h3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.dt-trash-body p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+.dt-trash-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+  opacity: 0.55;
+  transition: opacity 100ms;
+}
+.dt-trash-row:hover .dt-trash-actions,
+.dt-trash-row:focus-within .dt-trash-actions {
+  opacity: 1;
+}
+.dt-trash-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+.dt-trash-actions button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--foreground) 11%, transparent);
+}
+.dt-trash-actions button.is-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, #ef4444 14%, transparent);
+  color: #dc2626;
+}
+.dt-trash-actions button:disabled {
+  opacity: 0.5;
+}
+.dt-trash-dialog-page {
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.dt-trash-dialog .dt-trash-cancel,
+.dt-trash-dialog .dt-trash-confirm {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background-color 120ms;
+}
+.dt-trash-cancel {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  color: var(--foreground);
+}
+.dt-trash-cancel:hover {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+.dt-trash-confirm {
+  background: #ef4444;
+  color: #fff;
+}
+.dt-trash-confirm:hover {
+  background: #dc2626;
+}
+.dt-trash-cancel:disabled,
+.dt-trash-confirm:disabled {
+  opacity: 0.5;
+}

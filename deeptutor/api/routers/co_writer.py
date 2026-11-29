@@ -680,6 +680,13 @@ class UpdateDocumentRequest(BaseModel):
     content: str | None = None
 
 
+class MoveDocumentRequest(BaseModel):
+    """Where a dragged page lands: inside ``parent_id``, before ``before_id``."""
+
+    parent_id: str | None = None
+    before_id: str | None = None
+
+
 class DocumentResponse(CoWriterDocument):
     @classmethod
     def from_model(cls, doc: CoWriterDocument) -> "DocumentResponse":
@@ -699,6 +706,22 @@ async def list_documents() -> dict[str, list[DocumentSummaryResponse]]:
         storage = get_co_writer_storage()
         summaries = storage.list_documents()
         return {"documents": [DocumentSummaryResponse.from_summary(s) for s in summaries]}
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/documents/trash")
+async def list_trash() -> dict[str, list[DocumentSummaryResponse]]:
+    """List pages sitting in the notebook's trash (most recently trashed first).
+
+    Declared before ``/documents/{doc_id}`` so the literal path wins over the
+    id route.
+    """
+    try:
+        storage = get_co_writer_storage()
+        summaries = [DocumentSummaryResponse.from_summary(s) for s in storage.list_trash()]
+        return {"documents": summaries}
     except Exception as e:
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
@@ -887,16 +910,76 @@ async def update_document(doc_id: str, request: UpdateDocumentRequest) -> Docume
         ) from exc
 
 
-@router.delete("/documents/{doc_id}")
-async def delete_document(doc_id: str) -> dict[str, bool]:
-    """Delete a Co-Writer document."""
+@router.post("/documents/{doc_id}/move")
+async def move_document(doc_id: str, request: MoveDocumentRequest) -> dict[str, bool]:
+    """Re-parent and re-order a page from the notebook's page tree."""
+    try:
+        storage = get_co_writer_storage()
+        moved = storage.move_document(
+            _validate_doc_id(doc_id),
+            parent_id=request.parent_id,
+            before_id=request.before_id,
+        )
+        if not moved:
+            raise HTTPException(status_code=404, detail="Document not found")
+        return {"moved": True}
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/documents/{doc_id}/trash")
+async def trash_document(doc_id: str) -> dict[str, bool]:
+    """Move a page and its subpages to the trash without deleting anything."""
     try:
         storage = get_co_writer_storage()
         _validate_doc_id(doc_id)
         if not storage.doc_exists(doc_id):
             raise HTTPException(status_code=404, detail="Document not found")
-        success = storage.delete_document(doc_id)
-        return {"deleted": success}
+        return {"trashed": storage.trash_document(doc_id)}
+    except HTTPException:
+        raise
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/documents/{doc_id}/restore")
+async def restore_document(doc_id: str) -> dict[str, bool]:
+    """Bring a trashed page (and its subpages) back to the page tree."""
+    try:
+        storage = get_co_writer_storage()
+        _validate_doc_id(doc_id)
+        if not storage.doc_exists(doc_id):
+            raise HTTPException(status_code=404, detail="Document not found")
+        return {"restored": storage.restore_document(doc_id)}
+    except HTTPException:
+        raise
+    except Exception as e:
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.delete("/documents/{doc_id}")
+async def delete_document(doc_id: str, permanent: bool = False) -> dict[str, bool]:
+    """Delete a Co-Writer document.
+
+    The default only moves the page (and everything below it) to the trash.
+    ``permanent=true`` erases the page and its subpages from disk — the caller
+    is expected to have confirmed with the user first.
+    """
+    try:
+        storage = get_co_writer_storage()
+        _validate_doc_id(doc_id)
+        if not storage.doc_exists(doc_id):
+            raise HTTPException(status_code=404, detail="Document not found")
+        if permanent:
+            return {"deleted": storage.delete_document(doc_id)}
+        return {"trashed": storage.trash_document(doc_id)}
     except HTTPException:
         raise
     except Exception as e:

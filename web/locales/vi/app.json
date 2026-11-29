@@ -6661,5 +6661,14 @@
   "Position": "Position",
   "Action": "Action",
   "Conversation IDs (optional)": "Conversation IDs (optional)",
-  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle."
+  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.",
+  "Trash": "Thùng rác",
+  "Delete forever": "Xóa vĩnh viễn",
+  "Trash is empty": "Thùng rác trống",
+  "Back to notebook": "Quay lại sổ tay",
+  "Move to trash": "Chuyển vào thùng rác",
+  "Move {{page}} to trash": "Chuyển “{{page}}” vào thùng rác",
+  "Deleted pages wait here. Restore one, or erase it for good.": "Các trang đã xóa được lưu ở đây. Hãy khôi phục một trang hoặc xóa vĩnh viễn.",
+  "Pages you delete from the notebook will show up here.": "Những trang bạn xóa khỏi sổ tay sẽ xuất hiện ở đây.",
+  "This page and its subpages will be erased. This cannot be undone.": "Trang này và các trang con sẽ bị xóa vĩnh viễn. Không thể hoàn tác."
 }

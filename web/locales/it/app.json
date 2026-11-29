@@ -6679,5 +6679,14 @@
   "Position": "Position",
   "Action": "Action",
   "Conversation IDs (optional)": "Conversation IDs (optional)",
-  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle."
+  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.",
+  "Trash": "Cestino",
+  "Delete forever": "Elimina definitivamente",
+  "Trash is empty": "Il cestino è vuoto",
+  "Back to notebook": "Torna al quaderno",
+  "Move to trash": "Sposta nel cestino",
+  "Move {{page}} to trash": "Sposta «{{page}}» nel cestino",
+  "Deleted pages wait here. Restore one, or erase it for good.": "Le pagine eliminate restano qui. Ripristinane una o eliminala definitivamente.",
+  "Pages you delete from the notebook will show up here.": "Le pagine che elimini dal quaderno compariranno qui.",
+  "This page and its subpages will be erased. This cannot be undone.": "Questa pagina e le sue sottopagine verranno eliminate definitivamente. L’operazione non può essere annullata."
 }

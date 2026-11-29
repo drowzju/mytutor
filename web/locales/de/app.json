@@ -6661,5 +6661,14 @@
   "Position": "Position",
   "Action": "Action",
   "Conversation IDs (optional)": "Conversation IDs (optional)",
-  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle."
+  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.",
+  "Trash": "Papierkorb",
+  "Delete forever": "Endgültig löschen",
+  "Trash is empty": "Der Papierkorb ist leer",
+  "Back to notebook": "Zurück zum Notizbuch",
+  "Move to trash": "In den Papierkorb verschieben",
+  "Move {{page}} to trash": "„{{page}}“ in den Papierkorb verschieben",
+  "Deleted pages wait here. Restore one, or erase it for good.": "Gelöschte Seiten warten hier. Stelle eine wieder her oder lösche sie endgültig.",
+  "Pages you delete from the notebook will show up here.": "Seiten, die du im Notizbuch löschst, erscheinen hier.",
+  "This page and its subpages will be erased. This cannot be undone.": "Diese Seite und ihre Unterseiten werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
 }

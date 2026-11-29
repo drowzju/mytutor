@@ -1,5 +1,5 @@
 {
-  "fingerprint": "c3b938e1a6af4378a012f1f6faa1887d8c8d2b37042f8f01885deabebeef625a",
+  "fingerprint": "872094d405fef4547c0e22d843e4c512bd430515e843a9d288bfde61fc02745f",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -796,6 +796,14 @@
       {
         "path": "/knowledge-bases/{kb_name}/files",
         "name": "list_kb_raw_files",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "path": "/knowledge-bases/{kb_name}/external-documents",
+        "name": "list_kb_external_documents",
         "kind": "http",
         "methods": [
           "GET"
@@ -1652,6 +1660,14 @@
         ]
       },
       {
+        "path": "/documents/trash",
+        "name": "list_trash",
+        "kind": "http",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "path": "/documents",
         "name": "create_document",
         "kind": "http",
@@ -1697,6 +1713,30 @@
         "kind": "http",
         "methods": [
           "PUT"
+        ]
+      },
+      {
+        "path": "/documents/{doc_id}/move",
+        "name": "move_document",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/documents/{doc_id}/trash",
+        "name": "trash_document",
+        "kind": "http",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "path": "/documents/{doc_id}/restore",
+        "name": "restore_document",
+        "kind": "http",
+        "methods": [
+          "POST"
         ]
       },
       {

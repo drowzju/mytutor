@@ -672,5 +672,14 @@
   "Action": "Action",
   "Chapter": "Chapter",
   "Conversation IDs (optional)": "Conversation IDs (optional)",
-  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle."
+  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.",
+  "Trash": "휴지통",
+  "Delete forever": "영구 삭제",
+  "Trash is empty": "휴지통이 비어 있습니다",
+  "Back to notebook": "노트로 돌아가기",
+  "Move to trash": "휴지통으로 이동",
+  "Move {{page}} to trash": "‘{{page}}’을(를) 휴지통으로 이동",
+  "Deleted pages wait here. Restore one, or erase it for good.": "삭제한 페이지는 여기에 보관됩니다. 복원하거나 영구 삭제할 수 있습니다.",
+  "Pages you delete from the notebook will show up here.": "노트에서 삭제한 페이지가 여기에 표시됩니다.",
+  "This page and its subpages will be erased. This cannot be undone.": "이 페이지와 하위 페이지가 영구 삭제됩니다. 되돌릴 수 없습니다."
 }

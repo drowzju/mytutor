@@ -10,6 +10,7 @@ import {
   saveNote,
   listNotes,
   createNote,
+  moveNote,
   getSuggestions,
   reviewSuggestion,
   noteRequest,
@@ -19,7 +20,11 @@ import {
   type NoteSummary,
   type NoteSuggestion,
 } from '@/lib/notes-api'
-import { exportCoWriterDocx } from '@/lib/co-writer-api'
+import {
+  deleteCoWriterDocument,
+  exportCoWriterDocx,
+  importCoWriterDocx,
+} from '@/lib/co-writer-api'
 import { notifyCoWriterChanged } from '@/lib/co-writer-events'
 import { browserStorage } from '@/shared/storage'
 import { useAuthStatus } from '@/hooks/useAuthStatus'
@@ -33,7 +38,7 @@ import NoteOutline from './NoteOutline'
 import { blockLineCenter } from './NoteThreadMarkers'
 import { foldIntoOrb } from '../model/fold-motion'
 import { useNoteThreads } from './useNoteThreads'
-import { pageDescendants } from '../model/page-tree'
+import { pageDescendants, type PageDrop } from '../model/page-tree'
 import { inlineText } from '../model/threads'
 import { learningKind } from '../model/learning-kinds'
 const Editor = dynamic(() => import('./NoteEditor'), {
@@ -58,6 +63,7 @@ export default function NoteWorkspace({
   const owner =
     auth.statusAvailable && !auth.loading ? (auth.enabled ? auth.userId : 'local') : null
   const [mutating, setMutating] = useState(false)
+  const [importing, setImporting] = useState(false)
   const [page, setPage] = useState<NotePage | null>(null)
   const [pages, setPages] = useState<NoteSummary[]>([])
   const [error, setError] = useState('')
@@ -202,7 +208,11 @@ export default function NoteWorkspace({
         }
         latest.current = doc
         setPage(doc)
-        setTreeOpen(browserStorage.readRaw('local', `deeptutor.notes.tree:${owner}`) === 'true')
+        // The notebook opens on its nav: the page tree is how you move around
+        // now that the notebook home jumps straight into a page.
+        setTreeOpen(
+          !embedded && browserStorage.readRaw('local', `deeptutor.notes.tree:${owner}`) !== 'false'
+        )
         setOutlineOpenState(
           browserStorage.readRaw('local', `deeptutor.notes.outline:${owner}`) !== 'false'
         )
@@ -217,7 +227,7 @@ export default function NoteWorkspace({
       cancelled = true
       if (timer.current) clearTimeout(timer.current)
     }
-  }, [docId, draftKey, owner, refreshPages, refreshSuggestions])
+  }, [docId, draftKey, embedded, owner, refreshPages, refreshSuggestions])
   useEffect(() => {
     const onUnload = (e: BeforeUnloadEvent) => {
       if (version.current !== savedVersion.current) {
@@ -526,6 +536,58 @@ export default function NoteWorkspace({
       /* Keep the unsaved page visible. */
     }
   }
+  /** Re-parent/re-order from the tree; the tree is the only caller. */
+  const movePage = async (id: string, target: PageDrop) => {
+    setMutating(true)
+    try {
+      await flush()
+      await moveNote(id, { parent_id: target.parentId, before_id: target.beforeId })
+      if (id === docId && latest.current) {
+        latest.current = { ...latest.current, parent_id: target.parentId }
+        setPage(current => (current ? { ...current, parent_id: target.parentId } : current))
+      }
+      refreshPages()
+      setError('')
+    } catch (err) {
+      setError(String(err))
+    } finally {
+      setMutating(false)
+    }
+  }
+  const deletePage = async (target: NoteSummary) => {
+    const current = target.id === docId
+    setMutating(true)
+    try {
+      if (!current) await flush()
+      await deleteCoWriterDocument(target.id)
+      notifyCoWriterChanged()
+      if (current) {
+        if (draftKey) browserStorage.removeRaw('local', draftKey)
+        router.push(target.parent_id ? `/co-writer/${target.parent_id}` : '/co-writer')
+        return
+      }
+      refreshPages()
+      setError('')
+    } catch (err) {
+      setError(String(err))
+    } finally {
+      setMutating(false)
+    }
+  }
+  const importDocx = async (file: File) => {
+    setImporting(true)
+    try {
+      await flush()
+      const document = await importCoWriterDocx(file)
+      notifyCoWriterChanged()
+      refreshPages()
+      router.push(`/co-writer/${document.id}`)
+    } catch (err) {
+      setError(String(err))
+    } finally {
+      setImporting(false)
+    }
+  }
   const navigate = async (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
     if (id === docId || version.current !== savedVersion.current) {
@@ -637,8 +699,12 @@ export default function NoteWorkspace({
             currentId={docId}
             busy={mutating}
             embedded={embedded}
+            importing={importing}
             onNavigate={navigate}
             onCreate={createPage}
+            onMove={(id, target) => void movePage(id, target)}
+            onDelete={target => void deletePage(target)}
+            onImport={file => void importDocx(file)}
           />
         )}
         <main className="dt-note-main" ref={setMainEl}>

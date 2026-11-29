@@ -83,15 +83,19 @@ export async function updateCoWriterDocument(
   return jsonOrThrow<CoWriterDocument>(res);
 }
 
-export async function deleteCoWriterDocument(docId: string): Promise<boolean> {
+export async function deleteCoWriterDocument(
+  docId: string,
+  options?: { permanent?: boolean },
+): Promise<boolean> {
+  const query = options?.permanent ? "?permanent=true" : "";
   const res = await apiFetch(
-    apiUrl(`${BASE}/documents/${encodeURIComponent(docId)}`),
+    apiUrl(`${BASE}/documents/${encodeURIComponent(docId)}${query}`),
     {
       method: "DELETE",
     },
   );
-  const data = await jsonOrThrow<{ deleted: boolean }>(res);
-  return Boolean(data?.deleted);
+  const data = await jsonOrThrow<{ deleted?: boolean; trashed?: boolean }>(res);
+  return Boolean(data?.deleted ?? data?.trashed);
 }
 
 export async function importCoWriterDocx(

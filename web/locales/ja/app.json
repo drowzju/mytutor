@@ -6661,5 +6661,14 @@
   "Position": "Position",
   "Action": "Action",
   "Conversation IDs (optional)": "Conversation IDs (optional)",
-  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle."
+  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.",
+  "Trash": "ゴミ箱",
+  "Delete forever": "完全に削除",
+  "Trash is empty": "ゴミ箱は空です",
+  "Back to notebook": "ノートに戻る",
+  "Move to trash": "ゴミ箱に移動",
+  "Move {{page}} to trash": "「{{page}}」をゴミ箱に移動",
+  "Deleted pages wait here. Restore one, or erase it for good.": "削除したページはここに保管されます。復元するか、完全に削除できます。",
+  "Pages you delete from the notebook will show up here.": "ノートで削除したページがここに表示されます。",
+  "This page and its subpages will be erased. This cannot be undone.": "このページとサブページは完全に削除されます。この操作は元に戻せません。"
 }

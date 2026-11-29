@@ -6662,5 +6662,14 @@
   "Position": "Position",
   "Action": "Action",
   "Conversation IDs (optional)": "Conversation IDs (optional)",
-  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle."
+  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.",
+  "Trash": "Trash",
+  "Delete forever": "Delete forever",
+  "Trash is empty": "Trash is empty",
+  "Back to notebook": "Back to notebook",
+  "Move to trash": "Move to trash",
+  "Move {{page}} to trash": "Move {{page}} to trash",
+  "Deleted pages wait here. Restore one, or erase it for good.": "Deleted pages wait here. Restore one, or erase it for good.",
+  "Pages you delete from the notebook will show up here.": "Pages you delete from the notebook will show up here.",
+  "This page and its subpages will be erased. This cannot be undone.": "This page and its subpages will be erased. This cannot be undone."
 }

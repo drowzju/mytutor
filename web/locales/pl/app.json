@@ -6683,5 +6683,14 @@
   "Position": "Position",
   "Action": "Action",
   "Conversation IDs (optional)": "Conversation IDs (optional)",
-  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle."
+  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.",
+  "Trash": "Kosz",
+  "Delete forever": "Usuń trwale",
+  "Trash is empty": "Kosz jest pusty",
+  "Back to notebook": "Wróć do notatnika",
+  "Move to trash": "Przenieś do kosza",
+  "Move {{page}} to trash": "Przenieś „{{page}}” do kosza",
+  "Deleted pages wait here. Restore one, or erase it for good.": "Usunięte strony czekają tutaj. Przywróć jedną albo usuń ją trwale.",
+  "Pages you delete from the notebook will show up here.": "Strony usunięte z notatnika pojawią się tutaj.",
+  "This page and its subpages will be erased. This cannot be undone.": "Ta strona i jej podstrony zostaną trwale usunięte. Tej operacji nie można cofnąć."
 }

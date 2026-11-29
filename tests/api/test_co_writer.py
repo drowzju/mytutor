@@ -22,6 +22,7 @@ _dt_config.load_config_with_main = lambda *_a, **_k: {
 from deeptutor.api.routers import co_writer as co_writer_router
 from deeptutor.api.routers.co_writer import _validate_doc_id
 from deeptutor.co_writer import docx_converter, edit_agent
+from deeptutor.co_writer import storage as storage_module
 from deeptutor.co_writer.docx_converter import (
     DocxConversionError,
     _table_to_markdown,
@@ -121,6 +122,116 @@ def test_storage_list_sorted_by_recency(tmp_path):
     summaries = storage.list_documents()
     assert [s.id for s in summaries][0] == first.id
     assert {s.id for s in summaries} == {first.id, second.id}
+
+
+# ── page tree ordering ───────────────────────────────────────────────────
+
+
+def _root_titles(storage: CoWriterStorage) -> list[str]:
+    """The tree's own order, not the recency order the list endpoint returns."""
+    roots = [s for s in storage.list_documents() if s.parent_id is None]
+    roots.sort(
+        key=lambda s: (
+            0 if s.pinned else 1,
+            0 if s.order is None else 1,
+            s.created_at if s.order is None else s.order,
+            s.created_at,
+        )
+    )
+    return [s.title for s in roots]
+
+
+def test_storage_move_reorders_siblings_and_reparents(tmp_path):
+    storage = CoWriterStorage(path_service=_StubPathService(tmp_path))
+    first = storage.create_document(title="first", content="a")
+    second = storage.create_document(title="second", content="b")
+    third = storage.create_document(title="third", content="c")
+    assert _root_titles(storage) == ["first", "second", "third"]
+
+    assert storage.move_document(third.id, before_id=first.id) is True
+    assert _root_titles(storage) == ["third", "first", "second"]
+
+    revision = storage.load_document(first.id).revision
+    assert storage.move_document(first.id, parent_id=second.id) is True
+    moved = storage.load_document(first.id)
+    assert moved is not None
+    assert moved.parent_id == second.id
+    # Structure-only writes must not invalidate an open editor's revision.
+    assert moved.revision == revision
+    assert [s.title for s in storage.list_documents() if s.parent_id == second.id] == ["first"]
+    assert _root_titles(storage) == ["third", "second"]
+
+
+def test_storage_move_rejects_cycles_and_unknown_targets(tmp_path):
+    storage = CoWriterStorage(path_service=_StubPathService(tmp_path))
+    parent = storage.create_document(title="parent", content="a")
+    child = storage.create_document(title="child", content="b", parent_id=parent.id)
+    other_root = storage.create_document(title="other", content="c")
+
+    with pytest.raises(ValueError):
+        storage.move_document(parent.id, parent_id=child.id)
+    with pytest.raises(ValueError):
+        storage.move_document(child.id, parent_id="deadbeefdead")
+    # A `before` page must already live in the parent being moved into.
+    with pytest.raises(ValueError):
+        storage.move_document(child.id, parent_id=parent.id, before_id=other_root.id)
+    assert storage.move_document("deadbeefdead", before_id=child.id) is False
+    assert storage.load_document(child.id).parent_id == parent.id
+
+
+def test_storage_trash_hides_subtree_until_restored(tmp_path):
+    storage = CoWriterStorage(path_service=_StubPathService(tmp_path))
+    root = storage.create_document(title="root", content="a")
+    child = storage.create_document(title="child", content="b", parent_id=root.id)
+    leaf = storage.create_document(title="leaf", content="c", parent_id=child.id)
+    other = storage.create_document(title="other", content="d")
+
+    assert storage.trash_document(root.id) is True
+    assert [s.id for s in storage.list_documents()] == [other.id]
+    assert {s.id for s in storage.list_trash()} == {root.id, child.id, leaf.id}
+    # Trashing is a soft delete: the pages stay on disk so they can come back.
+    assert storage.load_document(leaf.id) is not None
+
+    assert storage.restore_document(root.id) is True
+    assert storage.list_trash() == []
+    assert {s.id for s in storage.list_documents()} == {root.id, child.id, leaf.id, other.id}
+    restored = storage.load_document(child.id)
+    assert restored is not None
+    assert restored.parent_id == root.id
+
+
+def test_storage_restore_leaves_separately_trashed_subpages_behind(tmp_path, monkeypatch):
+    clock = iter(range(1, 100))
+    monkeypatch.setattr(storage_module.time, "time", lambda: float(next(clock)))
+    storage = CoWriterStorage(path_service=_StubPathService(tmp_path))
+    root = storage.create_document(title="root", content="a")
+    child = storage.create_document(title="child", content="b", parent_id=root.id)
+    leaf = storage.create_document(title="leaf", content="c", parent_id=child.id)
+
+    assert storage.trash_document(child.id) is True
+    assert storage.trash_document(root.id) is True
+    assert storage.restore_document(root.id) is True
+    # The parent comes back; the subpage deleted on its own stays deleted.
+    assert storage.load_document(root.id).trashed_at is None
+    assert storage.load_document(child.id).trashed_at is not None
+    assert storage.load_document(leaf.id).trashed_at is not None
+    assert [s.id for s in storage.list_documents()] == [root.id]
+
+
+def test_storage_permanent_delete_removes_the_subtree(tmp_path):
+    storage = CoWriterStorage(path_service=_StubPathService(tmp_path))
+    root = storage.create_document(title="root", content="a")
+    child = storage.create_document(title="child", content="b", parent_id=root.id)
+    leaf = storage.create_document(title="leaf", content="c", parent_id=child.id)
+    other = storage.create_document(title="other", content="d")
+
+    assert storage.trash_document(root.id) is True
+    assert storage.delete_document(root.id) is True
+    assert storage.load_document(root.id) is None
+    assert storage.load_document(child.id) is None
+    assert storage.load_document(leaf.id) is None
+    assert storage.list_trash() == []
+    assert storage.load_document(other.id) is not None
 
 
 # ── history limits ───────────────────────────────────────────────────────

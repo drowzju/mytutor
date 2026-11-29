@@ -6661,5 +6661,14 @@
   "Position": "Position",
   "Action": "Action",
   "Conversation IDs (optional)": "Conversation IDs (optional)",
-  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle."
+  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.",
+  "Trash": "Çöp kutusu",
+  "Delete forever": "Kalıcı olarak sil",
+  "Trash is empty": "Çöp kutusu boş",
+  "Back to notebook": "Not defterine dön",
+  "Move to trash": "Çöp kutusuna taşı",
+  "Move {{page}} to trash": "“{{page}}” sayfasını çöp kutusuna taşı",
+  "Deleted pages wait here. Restore one, or erase it for good.": "Silinen sayfalar burada bekler. Birini geri yükle ya da kalıcı olarak sil.",
+  "Pages you delete from the notebook will show up here.": "Not defterinden sildiğin sayfalar burada görünür.",
+  "This page and its subpages will be erased. This cannot be undone.": "Bu sayfa ve alt sayfaları kalıcı olarak silinecek. Bu işlem geri alınamaz."
 }

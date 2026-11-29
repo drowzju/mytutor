@@ -15,12 +15,17 @@ export interface NotePage extends CoWriterDocument {
   icon: string
   cover: string
   pinned: boolean
+  /** Sibling position; null for pages written before manual ordering. */
+  order?: number | null
 }
 export interface NoteSummary extends CoWriterDocumentSummary {
   parent_id: string | null
   icon: string
   cover?: string
   pinned: boolean
+  order?: number | null
+  /** Set while the page sits in the trash. */
+  trashed_at?: number | null
   revision: number
 }
 export interface NoteSuggestion {
@@ -73,6 +78,20 @@ export const saveNote = (id: string, patch: Partial<NotePage> & { expected_revis
   noteRequest<NotePage>(`/${id}`, patch, 'PUT')
 export const createNote = (title = '', parent_id: string | null = null, content = '') =>
   noteRequest<NotePage>('', { title, parent_id, content, ...(content ? {} : { blocks: [] }) })
+/** Re-parent and re-order a page: land inside `parent_id`, before `before_id`. */
+export const moveNote = (
+  id: string,
+  target: { parent_id: string | null; before_id: string | null }
+) => noteRequest<{ moved: boolean }>(`/${id}/move`, target)
+/** Move a page and its subpages to the trash; nothing is erased. */
+export const trashNote = (id: string) =>
+  noteRequest<{ trashed: boolean }>(`/${id}/trash`, {})
+export const restoreNote = (id: string) =>
+  noteRequest<{ restored: boolean }>(`/${id}/restore`, {})
+export const listTrash = () => noteRequest<{ documents: NoteSummary[] }>('/trash')
+/** Erase a trashed page and its subpages from disk for good. */
+export const deleteNoteForever = (id: string) =>
+  noteRequest<{ deleted: boolean }>(`/${id}?permanent=true`, {}, 'DELETE')
 export const getSuggestions = (id: string) =>
   noteRequest<{ suggestions: NoteSuggestion[] }>(`/${id}/suggestions`)
 export const reviewSuggestion = (

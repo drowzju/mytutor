@@ -7566,5 +7566,14 @@
   "Position": "Position",
   "Action": "Action",
   "Conversation IDs (optional)": "Conversation IDs (optional)",
-  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle."
+  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.",
+  "Trash": "Corbeille",
+  "Delete forever": "Supprimer définitivement",
+  "Trash is empty": "La corbeille est vide",
+  "Back to notebook": "Retour au carnet",
+  "Move to trash": "Mettre à la corbeille",
+  "Move {{page}} to trash": "Mettre « {{page}} » à la corbeille",
+  "Deleted pages wait here. Restore one, or erase it for good.": "Les pages supprimées attendent ici. Restaurez-en une ou supprimez-la définitivement.",
+  "Pages you delete from the notebook will show up here.": "Les pages que vous supprimez du carnet apparaîtront ici.",
+  "This page and its subpages will be erased. This cannot be undone.": "Cette page et ses sous-pages seront définitivement supprimées. Cette action est irréversible."
 }

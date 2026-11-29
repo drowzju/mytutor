@@ -48,6 +48,12 @@ class CoWriterDocument(BaseModel):
     icon: str = ""
     cover: str = ""
     pinned: bool = False
+    # Sibling position inside ``parent_id``. ``None`` means the page predates
+    # manual ordering; the tree falls back to ``created_at`` for it.
+    order: float | None = None
+    # Set while the page sits in the trash; the page keeps its content and its
+    # place in the tree so restoring is lossless.
+    trashed_at: float | None = None
     applied_suggestion_ids: list[str] = Field(default_factory=list)
     created_at: float = Field(default_factory=lambda: time.time())
     updated_at: float = Field(default_factory=lambda: time.time())
@@ -65,7 +71,39 @@ class CoWriterDocumentSummary(BaseModel):
     icon: str = ""
     cover: str = ""
     pinned: bool = False
+    order: float | None = None
+    trashed_at: float | None = None
     revision: int = 0
+
+
+def _sibling_rank(summary: CoWriterDocumentSummary) -> tuple[int, int, float, float]:
+    """Tree order for one sibling: pinned first, then manual order.
+
+    Pages written before manual ordering existed carry no ``order``; they lead
+    their siblings by creation time, so the tree stays stable instead of
+    following edits.
+    """
+    legacy = summary.order is None
+    return (
+        0 if summary.pinned else 1,
+        0 if legacy else 1,
+        summary.created_at if legacy else summary.order,
+        summary.created_at,
+    )
+
+
+def _descendant_ids(
+    summaries: list[CoWriterDocumentSummary], doc_id: str
+) -> set[str]:
+    """Every page below ``doc_id``, however deep."""
+    result: set[str] = set()
+    queue = [doc_id]
+    for cursor in queue:
+        for summary in summaries:
+            if summary.parent_id == cursor and summary.id not in result:
+                result.add(summary.id)
+                queue.append(summary.id)
+    return result
 
 
 def _atomic_write_json(path: Path, payload: Any) -> None:
@@ -202,11 +240,13 @@ class CoWriterStorage:
                 ids.append(child.name[len("doc_") :])
         return ids
 
-    def list_documents(self) -> list[CoWriterDocumentSummary]:
+    def list_documents(self, *, include_trashed: bool = False) -> list[CoWriterDocumentSummary]:
         summaries: list[CoWriterDocumentSummary] = []
         for doc_id in self.list_doc_ids():
             doc = self.load_document(doc_id)
             if doc is None:
+                continue
+            if doc.trashed_at is not None and not include_trashed:
                 continue
             summaries.append(
                 CoWriterDocumentSummary(
@@ -219,11 +259,19 @@ class CoWriterStorage:
                     icon=doc.icon,
                     cover=doc.cover,
                     pinned=doc.pinned,
+                    order=doc.order,
+                    trashed_at=doc.trashed_at,
                     revision=doc.revision,
                 )
             )
         summaries.sort(key=lambda s: s.updated_at, reverse=True)
         return summaries
+
+    def list_trash(self) -> list[CoWriterDocumentSummary]:
+        """Everything in the trash, newest deletion first."""
+        trashed = [s for s in self.list_documents(include_trashed=True) if s.trashed_at]
+        trashed.sort(key=lambda s: s.trashed_at or 0, reverse=True)
+        return trashed
 
     def create_document(
         self,
@@ -245,12 +293,19 @@ class CoWriterStorage:
 
             now = time.time()
             resolved_title = (title or "").strip() or _derive_title(content, "Untitled draft")
+            # A new page lands after its last sibling rather than on top of it.
+            siblings = [s for s in self.list_documents() if s.parent_id == parent_id]
+            next_order = float(len(siblings)) + 1.0
+            for sibling in siblings:
+                if sibling.order is not None and sibling.order >= next_order:
+                    next_order = sibling.order + 1.0
             document = CoWriterDocument(
                 id=doc_id,
                 title=resolved_title,
                 content=content,
                 blocks=blocks,
                 parent_id=parent_id,
+                order=next_order,
                 created_at=now,
                 updated_at=now,
             )
@@ -360,19 +415,130 @@ class CoWriterStorage:
                 refresh_review_anchors(self, doc_id, blocks, previous_blocks)
             return document
 
-    def delete_document(self, doc_id: str) -> bool:
+    def move_document(
+        self,
+        doc_id: str,
+        *,
+        parent_id: str | None = None,
+        before_id: str | None = None,
+    ) -> bool:
+        """Re-parent and re-order a page in one atomic step.
+
+        ``before_id=None`` appends to the end of the target parent's children.
+        Re-numbering siblings only rewrites their ``order`` — revisions stay put
+        so a tab that has the page open does not hit a conflict on its next save.
+        """
         with self.locked():
             document = self.load_document(doc_id)
             if document is None:
                 return False
-            # Preserve children by promoting them to the deleted page's parent.
-            for summary in self.list_documents():
-                if summary.parent_id == doc_id:
-                    child = self.load_document(summary.id)
-                    child.parent_id = document.parent_id
-                    child.revision += 1
-                    self._write(child)
-            shutil.rmtree(self.doc_root(doc_id))
+
+            parent = parent_id or None
+            cursor, seen = parent, {doc_id}
+            while cursor:
+                if cursor in seen:
+                    raise ValueError("Pages cannot contain themselves")
+                seen.add(cursor)
+                ancestor = self.load_document(cursor)
+                if ancestor is None:
+                    raise ValueError("Parent page does not exist")
+                cursor = ancestor.parent_id
+
+            if before_id is not None:
+                if before_id == doc_id:
+                    return True
+                target = self.load_document(before_id)
+                if target is None:
+                    raise ValueError("Target page does not exist")
+                if (target.parent_id or None) != parent:
+                    raise ValueError("Target page is not in that parent")
+
+            siblings = [
+                summary
+                for summary in self.list_documents()
+                if (summary.parent_id or None) == parent and summary.id != doc_id
+            ]
+            siblings.sort(key=_sibling_rank)
+            position = len(siblings)
+            if before_id is not None:
+                position = next(
+                    (
+                        index
+                        for index, summary in enumerate(siblings)
+                        if summary.id == before_id
+                    ),
+                    len(siblings),
+                )
+            ordered_ids = [summary.id for summary in siblings]
+            ordered_ids.insert(position, doc_id)
+
+            for index, sibling_id in enumerate(ordered_ids, start=1):
+                order = float(index)
+                if sibling_id == doc_id:
+                    if document.parent_id != parent or document.order != order:
+                        document.parent_id = parent
+                        document.order = order
+                        self._write(document)
+                    continue
+                sibling = self.load_document(sibling_id)
+                if sibling is None or sibling.order == order:
+                    continue
+                sibling.order = order
+                self._write(sibling)
+            return True
+
+    def trash_document(self, doc_id: str) -> bool:
+        """Move a page and everything under it to the trash.
+
+        Nothing is removed from disk: the pages keep their content and their
+        place in the tree so a restore puts them back where they were.
+        """
+        with self.locked():
+            document = self.load_document(doc_id)
+            if document is None:
+                return False
+            summaries = self.list_documents(include_trashed=True)
+            now = time.time()
+            for doomed in _descendant_ids(summaries, doc_id) | {doc_id}:
+                page = self.load_document(doomed)
+                if page is None or page.trashed_at is not None:
+                    continue
+                page.trashed_at = now
+                self._write(page)
+            return True
+
+    def restore_document(self, doc_id: str) -> bool:
+        """Bring a trashed page and its subtree back to the notebook.
+
+        Only the pages this deletion took along come back: a subpage that was
+        trashed on its own earlier keeps its own, earlier stamp and stays in
+        the trash.
+        """
+        with self.locked():
+            document = self.load_document(doc_id)
+            if document is None:
+                return False
+            stamp = document.trashed_at
+            summaries = self.list_documents(include_trashed=True)
+            for page_id in _descendant_ids(summaries, doc_id) | {doc_id}:
+                page = self.load_document(page_id)
+                if page is None or page.trashed_at is None:
+                    continue
+                if stamp is not None and page.trashed_at < stamp:
+                    continue
+                page.trashed_at = None
+                self._write(page)
+            return True
+
+    def delete_document(self, doc_id: str) -> bool:
+        """Remove a page and its whole subtree for good."""
+        with self.locked():
+            document = self.load_document(doc_id)
+            if document is None:
+                return False
+            summaries = self.list_documents(include_trashed=True)
+            for doomed in _descendant_ids(summaries, doc_id) | {doc_id}:
+                shutil.rmtree(self.doc_root(doomed), ignore_errors=True)
             return True
 
     # ── Internal ─────────────────────────────────────────────────────────

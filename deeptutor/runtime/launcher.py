@@ -1129,7 +1129,7 @@ def _coerce_port(value: object) -> int | None:
 
 
 def _local_app_url(value: object, port: int) -> str:
-    fallback = f"http://localhost:{port}"
+    fallback = f"http://127.0.0.1:{port}"
     if not isinstance(value, str) or not value.strip():
         return fallback
     raw = value.strip().rstrip("/")
@@ -1625,7 +1625,11 @@ def start(
     frontend_url = (
         existing_frontend.url
         if existing_frontend is not None
-        else f"http://localhost:{frontend_port}"
+        # The IPv4 literal, not `localhost`: on a dual-stack host that name can
+        # resolve to ::1, which the dev server does not bind, and a browser tab
+        # that has stale state under the `localhost` origin can end up with a
+        # dead UI. Both the printed URL and the browser we open use this form.
+        else f"http://127.0.0.1:{frontend_port}"
     )
 
     print_banner(language=language, mode_key="start.mode")

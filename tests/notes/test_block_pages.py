@@ -223,8 +223,13 @@ def test_page_hierarchy_prevents_cycles_and_preserves_children(store):
     leaf = store.create_document(parent_id=child.id)
     with pytest.raises(ValueError):
         store.update_document(root.id, parent_id=leaf.id)
-    store.delete_document(child.id)
-    assert store.load_document(leaf.id).parent_id == root.id
+    # Deleting takes the subtree along, intact: a restore puts the hierarchy
+    # back exactly as it was.
+    store.trash_document(child.id)
+    assert [page.id for page in store.list_documents()] == [root.id]
+    assert store.restore_document(child.id) is True
+    assert store.load_document(leaf.id).parent_id == child.id
+    assert store.load_document(child.id).parent_id == root.id
 
 
 def test_projection_keeps_nested_links_tables_and_learning_content():

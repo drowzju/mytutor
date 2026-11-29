@@ -408,6 +408,71 @@ a.dt-note-crumb:hover {
   min-height: 0;
   overflow-y: auto;
 }
+.dt-note-tree-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin: 0 2px 6px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  color: var(--muted-foreground);
+}
+.dt-note-tree-search:focus-within {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 18%, transparent);
+}
+.dt-note-tree-search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  font-size: 12.5px;
+  color: var(--foreground);
+}
+.dt-note-tree-search input::placeholder {
+  color: var(--muted-foreground);
+}
+.dt-note-tree-empty {
+  padding: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+/* Search results are a flat list: a match may live under a closed parent. */
+.dt-note-tree-results .dt-note-tree-row {
+  cursor: pointer;
+}
+.dt-note-tree-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-top: 6px;
+  margin-top: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+.dt-note-tree-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  text-align: left;
+}
+.dt-note-tree-action:hover {
+  background: var(--accent, var(--secondary));
+  color: var(--foreground);
+}
+.dt-note-tree-action:disabled {
+  opacity: 0.5;
+}
+.dt-note-tree-action svg {
+  flex-shrink: 0;
+}
 .dt-note-page-tree ul {
   margin: 0;
   padding: 0;
@@ -421,6 +486,36 @@ a.dt-note-crumb:hover {
   border-radius: 6px;
   color: var(--foreground);
   transition: background-color 100ms;
+  position: relative;
+}
+/* Rows are the drag source; the page link stays a plain click target. */
+.dt-note-tree-row[draggable='true'] {
+  cursor: grab;
+}
+.dt-note-tree-row.is-dragging {
+  opacity: 0.4;
+}
+.dt-note-tree-row.is-drop-before::before,
+.dt-note-tree-row.is-drop-after::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--foreground);
+  pointer-events: none;
+}
+.dt-note-tree-row.is-drop-before::before {
+  top: -1px;
+}
+.dt-note-tree-row.is-drop-after::after {
+  bottom: -1px;
+}
+/* The middle band nests the page under the row it hovers. */
+.dt-note-tree-row.is-drop-inside {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--foreground) 30%, transparent);
 }
 .dt-note-tree-row:hover {
   background: var(--accent, var(--secondary));
@@ -483,6 +578,26 @@ button.dt-note-tree-toggle:hover {
 .dt-note-tree-add:hover {
   background: color-mix(in srgb, var(--foreground) 8%, transparent);
   color: var(--foreground);
+}
+.dt-note-tree-remove {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  border-radius: 4px;
+  color: var(--muted-foreground);
+  opacity: 0;
+}
+.dt-note-tree-row:hover .dt-note-tree-remove,
+.dt-note-tree-remove:focus-visible {
+  opacity: 1;
+}
+.dt-note-tree-remove:hover {
+  background: color-mix(in srgb, #ef4444 14%, transparent);
+  color: #dc2626;
 }
 
 /* ---- Companion slot, banners, backlinks -------------------------------- */

@@ -6661,5 +6661,14 @@
   "Position": "Position",
   "Action": "Action",
   "Conversation IDs (optional)": "Conversation IDs (optional)",
-  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle."
+  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.",
+  "Trash": "Lomtár",
+  "Delete forever": "Végleges törlés",
+  "Trash is empty": "A lomtár üres",
+  "Back to notebook": "Vissza a jegyzetfüzethez",
+  "Move to trash": "Áthelyezés a lomtárba",
+  "Move {{page}} to trash": "„{{page}}” áthelyezése a lomtárba",
+  "Deleted pages wait here. Restore one, or erase it for good.": "A törölt oldalak itt várakoznak. Állíts vissza egyet, vagy töröld véglegesen.",
+  "Pages you delete from the notebook will show up here.": "A jegyzetfüzetből törölt oldalak itt jelennek meg.",
+  "This page and its subpages will be erased. This cannot be undone.": "Ez az oldal és az aloldalai véglegesen törlődnek. Ez nem vonható vissza."
 }

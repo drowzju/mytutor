@@ -144,6 +144,8 @@ def test_create_document_returns_full_document_shape(client, storage):
         "icon",
         "cover",
         "pinned",
+        "order",
+        "trashed_at",
         "applied_suggestion_ids",
     }
     assert payload["blocks"] is None and payload["revision"] == 0
@@ -198,6 +200,8 @@ def test_list_documents_returns_summary_views_without_content(client, storage):
             "icon",
             "cover",
             "pinned",
+            "order",
+            "trashed_at",
             "revision",
         }
         assert "content" not in summary
@@ -270,13 +274,39 @@ def test_update_document_rejects_non_string_title(client, storage):
     assert response.status_code == 422
 
 
-def test_delete_document_returns_deleted_true_then_404(client, storage):
+def test_delete_document_trashes_then_erases_for_good(client, storage):
     created = storage.create_document(title="Doomed", content="body")
+
     response = client.delete(f"/documents/{created.id}")
+    assert response.status_code == 200, response.text
+    assert response.json() == {"trashed": True}
+    trashed = storage.load_document(created.id)
+    assert trashed is not None and trashed.trashed_at is not None
+    assert client.get("/documents").json()["documents"] == []
+    assert [s["id"] for s in client.get("/documents/trash").json()["documents"]] == [created.id]
+
+    response = client.delete(f"/documents/{created.id}?permanent=true")
     assert response.status_code == 200, response.text
     assert response.json() == {"deleted": True}
     assert storage.load_document(created.id) is None
     assert client.delete(f"/documents/{created.id}").status_code == 404
+
+
+def test_trash_and_restore_keep_the_subtree_together(client, storage):
+    root = storage.create_document(title="root", content="a")
+    child = storage.create_document(title="child", content="b", parent_id=root.id)
+
+    assert client.post(f"/documents/{root.id}/trash").json() == {"trashed": True}
+    assert client.get("/documents").json()["documents"] == []
+    assert {s["id"] for s in client.get("/documents/trash").json()["documents"]} == {
+        root.id,
+        child.id,
+    }
+
+    assert client.post(f"/documents/{root.id}/restore").json() == {"restored": True}
+    assert client.get("/documents/trash").json()["documents"] == []
+    assert storage.load_document(child.id).parent_id == root.id
+    assert {s["id"] for s in client.get("/documents").json()["documents"]} == {root.id, child.id}
 
 
 # ── Unknown / malformed doc ids → 404 on every route ─────────────────────

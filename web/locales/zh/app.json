@@ -6662,5 +6662,14 @@
   "Position": "位置",
   "Action": "操作",
   "Conversation IDs (optional)": "指定对话 ID（可选）",
-  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "留空选择全部对话；多个 ID 用逗号分隔。预览包含关联依赖。导出仍包含完整功能数据。"
+  "Leave empty to select all conversations. Separate IDs with commas; preview includes their dependencies. Export still includes the complete feature bundle.": "留空选择全部对话；多个 ID 用逗号分隔。预览包含关联依赖。导出仍包含完整功能数据。",
+  "Trash": "回收站",
+  "Delete forever": "彻底删除",
+  "Trash is empty": "回收站是空的",
+  "Back to notebook": "返回笔记本",
+  "Move to trash": "移入回收站",
+  "Move {{page}} to trash": "将「{{page}}」移入回收站",
+  "Deleted pages wait here. Restore one, or erase it for good.": "删除的页面会先放在这里。可以恢复，也可以彻底删除。",
+  "Pages you delete from the notebook will show up here.": "你在笔记本里删除的页面会出现在这里。",
+  "This page and its subpages will be erased. This cannot be undone.": "这个页面及其子页会被彻底删除，无法恢复。"
 }
