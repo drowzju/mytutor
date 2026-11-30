@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest'
 import NotePageTree from '@/features/notes/components/NotePageTree'
 import {
   dropEdge,
+  flattenTree,
   orderedChildren,
   pageDescendants,
   resolveDrop,
@@ -56,6 +57,22 @@ it('orders siblings by pin, then manual order, with legacy pages leading', () =>
     {id: 'pinned', parent_id: null, pinned: true, order: 99, created_at: 9},
   ] as NoteSummary[]
   expect(orderedChildren(rows, null).map(page => page.id)).toEqual(['pinned', 'legacy', 'first', 'second'])
+})
+it('flattens the tree in reading order, with each page’s depth', () => {
+  const rows = [
+    {id: 'root', parent_id: null, pinned: false, order: 1, created_at: 1},
+    {id: 'child', parent_id: 'root', pinned: false, order: 1, created_at: 2},
+    {id: 'leaf', parent_id: 'child', pinned: false, order: 1, created_at: 3},
+    {id: 'other', parent_id: null, pinned: false, order: 2, created_at: 4},
+    {id: 'orphan', parent_id: 'gone', pinned: false, order: 1, created_at: 5},
+  ] as NoteSummary[]
+  expect(flattenTree(rows).map(({page, depth}) => `${page.id}:${depth}`)).toEqual([
+    'root:0',
+    'child:1',
+    'leaf:2',
+    'other:0',
+    'orphan:0',
+  ])
 })
 it('reads the drop band from the pointer and refuses to nest a page in itself', () => {
   expect(dropEdge(110, 100, 100)).toBe('before')

@@ -6692,5 +6692,15 @@
   "Move {{page}} to trash": "Перемістити «{{page}}» до кошика",
   "Deleted pages wait here. Restore one, or erase it for good.": "Видалені сторінки чекають тут. Відновіть одну або видаліть її назавжди.",
   "Pages you delete from the notebook will show up here.": "Сторінки, які ви видалите з блокнота, з’являться тут.",
-  "This page and its subpages will be erased. This cannot be undone.": "Цю сторінку та її підсторінки буде видалено назавжди. Цю дію неможливо скасувати."
+  "This page and its subpages will be erased. This cannot be undone.": "Цю сторінку та її підсторінки буде видалено назавжди. Цю дію неможливо скасувати.",
+  "Notebook page": "Сторінка блокнота",
+  "Remove notebook page": "Прибрати сторінку блокнота",
+  "Select notebook pages": "Вибрати сторінки блокнота",
+  "Attach pages from your notebook to the next message.": "Долучіть сторінки зі свого блокнота до наступного повідомлення.",
+  "Search notebook pages…": "Пошук сторінок блокнота…",
+  "No notebook pages yet.": "Сторінок блокнота ще немає.",
+  "No matching pages.": "Немає відповідних сторінок.",
+  "Selected: {{n}}": "Вибрано: {{n}}",
+  "Use Selected Pages ({{n}})": "Використати вибрані сторінки ({{n}})",
+  "That page could not be loaded.": "Не вдалося завантажити цю сторінку."
 }

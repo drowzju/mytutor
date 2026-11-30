@@ -58,6 +58,8 @@ interface ComposerInputProps {
   onSelectAttach: () => void;
   onSelectKnowledge?: () => void;
   onSelectNotebookPicker: () => void;
+  /** Opens the notebook-page picker; omitted where the surface has no notes. */
+  onSelectNotePagesPicker?: () => void;
   onSelectBookPicker: () => void;
   onSelectReadingPicker?: () => void;
   onSelectHistoryPicker: () => void;
@@ -175,6 +177,7 @@ export const ComposerInput = memo(
       onSelectAttach,
       onSelectKnowledge,
       onSelectNotebookPicker,
+      onSelectNotePagesPicker,
       onSelectBookPicker,
       onSelectReadingPicker,
       onSelectHistoryPicker,
@@ -491,6 +494,7 @@ export const ComposerInput = memo(
           | "books"
           | "reading"
           | "notebooks"
+          | "note_pages"
           | "question_bank"
           | "persona"
           | "memory",
@@ -504,6 +508,7 @@ export const ComposerInput = memo(
         else if (key === "books") onSelectBookPicker();
         else if (key === "reading") onSelectReadingPicker?.();
         else if (key === "notebooks") onSelectNotebookPicker();
+        else if (key === "note_pages") onSelectNotePagesPicker?.();
         else if (key === "question_bank") onSelectQuestionBankPicker();
         else if (key === "persona") onSelectPersonaPicker();
         else if (key === "memory") onSelectMemoryPicker();
@@ -517,6 +522,7 @@ export const ComposerInput = memo(
         onSelectBookPicker,
         onSelectReadingPicker,
         onSelectNotebookPicker,
+        onSelectNotePagesPicker,
         onSelectQuestionBankPicker,
         onSelectPersonaPicker,
         onSelectMemoryPicker,
@@ -644,6 +650,7 @@ export const ComposerInput = memo(
               personaAvailable={personaAvailable}
               agentsAvailable={agentsAvailable}
               readingAvailable={Boolean(onSelectReadingPicker)}
+              notePagesAvailable={Boolean(onSelectNotePagesPicker)}
               onSelectItem={handleSelectSpaceItem}
             />
           </div>

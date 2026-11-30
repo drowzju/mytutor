@@ -6670,5 +6670,15 @@
   "Move {{page}} to trash": "「{{page}}」をゴミ箱に移動",
   "Deleted pages wait here. Restore one, or erase it for good.": "削除したページはここに保管されます。復元するか、完全に削除できます。",
   "Pages you delete from the notebook will show up here.": "ノートで削除したページがここに表示されます。",
-  "This page and its subpages will be erased. This cannot be undone.": "このページとサブページは完全に削除されます。この操作は元に戻せません。"
+  "This page and its subpages will be erased. This cannot be undone.": "このページとサブページは完全に削除されます。この操作は元に戻せません。",
+  "Notebook page": "ノートのページ",
+  "Remove notebook page": "ノートのページを外す",
+  "Select notebook pages": "ノートのページを選択",
+  "Attach pages from your notebook to the next message.": "次のメッセージにノートのページを添付します。",
+  "Search notebook pages…": "ノートのページを検索…",
+  "No notebook pages yet.": "ノートのページはまだありません。",
+  "No matching pages.": "一致するページがありません。",
+  "Selected: {{n}}": "選択中: {{n}}",
+  "Use Selected Pages ({{n}})": "選択したページを使う（{{n}}）",
+  "That page could not be loaded.": "このページを読み込めませんでした。"
 }

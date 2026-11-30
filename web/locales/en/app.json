@@ -6671,5 +6671,15 @@
   "Move {{page}} to trash": "Move {{page}} to trash",
   "Deleted pages wait here. Restore one, or erase it for good.": "Deleted pages wait here. Restore one, or erase it for good.",
   "Pages you delete from the notebook will show up here.": "Pages you delete from the notebook will show up here.",
-  "This page and its subpages will be erased. This cannot be undone.": "This page and its subpages will be erased. This cannot be undone."
+  "This page and its subpages will be erased. This cannot be undone.": "This page and its subpages will be erased. This cannot be undone.",
+  "Notebook page": "Notebook page",
+  "Remove notebook page": "Remove notebook page",
+  "Select notebook pages": "Select notebook pages",
+  "Attach pages from your notebook to the next message.": "Attach pages from your notebook to the next message.",
+  "Search notebook pages…": "Search notebook pages…",
+  "No notebook pages yet.": "No notebook pages yet.",
+  "No matching pages.": "No matching pages.",
+  "Selected: {{n}}": "Selected: {{n}}",
+  "Use Selected Pages ({{n}})": "Use Selected Pages ({{n}})",
+  "That page could not be loaded.": "That page could not be loaded."
 }

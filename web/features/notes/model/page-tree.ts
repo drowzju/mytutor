@@ -38,9 +38,26 @@ export function orderedChildren(pages: NoteSummary[], parentId: string | null): 
   })
 }
 
+/** Every page once, in tree order, with how deep it sits. */
+export function flattenTree(pages: NoteSummary[]): { page: NoteSummary; depth: number }[] {
+  const rows: { page: NoteSummary; depth: number }[] = []
+  const seen = new Set<string>()
+  const walk = (parentId: string | null, depth: number) => {
+    for (const page of orderedChildren(pages, parentId)) {
+      // A page whose parent is missing still has to appear somewhere.
+      if (seen.has(page.id)) continue
+      seen.add(page.id)
+      rows.push({ page, depth })
+      walk(page.id, depth + 1)
+    }
+  }
+  walk(null, 0)
+  for (const page of pages) if (!seen.has(page.id)) rows.push({ page, depth: 0 })
+  return rows
+}
+
 /** The top band reorders above the row, the bottom band below it, the middle nests. */
-export function dropEdge(clientY: number, top: number, height: number): DropEdge {
-  if (height <= 0) return 'inside'
+export function dropEdge(clientY: number, top: number, height: number): DropEdge {  if (height <= 0) return 'inside'
   const ratio = (clientY - top) / height
   if (ratio < 0.3) return 'before'
   if (ratio > 0.7) return 'after'

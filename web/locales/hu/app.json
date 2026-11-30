@@ -6670,5 +6670,15 @@
   "Move {{page}} to trash": "„{{page}}” áthelyezése a lomtárba",
   "Deleted pages wait here. Restore one, or erase it for good.": "A törölt oldalak itt várakoznak. Állíts vissza egyet, vagy töröld véglegesen.",
   "Pages you delete from the notebook will show up here.": "A jegyzetfüzetből törölt oldalak itt jelennek meg.",
-  "This page and its subpages will be erased. This cannot be undone.": "Ez az oldal és az aloldalai véglegesen törlődnek. Ez nem vonható vissza."
+  "This page and its subpages will be erased. This cannot be undone.": "Ez az oldal és az aloldalai véglegesen törlődnek. Ez nem vonható vissza.",
+  "Notebook page": "Jegyzetoldal",
+  "Remove notebook page": "Jegyzetoldal eltávolítása",
+  "Select notebook pages": "Jegyzetoldalak kiválasztása",
+  "Attach pages from your notebook to the next message.": "Csatolj oldalakat a jegyzetfüzetedből a következő üzenethez.",
+  "Search notebook pages…": "Jegyzetoldalak keresése…",
+  "No notebook pages yet.": "Még nincsenek jegyzetoldalak.",
+  "No matching pages.": "Nincs megfelelő oldal.",
+  "Selected: {{n}}": "Kiválasztva: {{n}}",
+  "Use Selected Pages ({{n}})": "Kiválasztott oldalak használata ({{n}})",
+  "That page could not be loaded.": "Ezt az oldalt nem sikerült betölteni."
 }

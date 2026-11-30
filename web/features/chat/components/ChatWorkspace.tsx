@@ -166,6 +166,8 @@ import {
   quoteText,
   type QuotePendingAttachment,
 } from "@/lib/quote-attachments";
+import { noteAttachment } from "@/lib/note-attachments";
+import type { NotePage } from "@/lib/notes-api";
 import type { SideChatResponder } from "@/lib/side-chat";
 import QueuedMessages from "@/features/chat/components/QueuedMessages";
 import SelectionActions, {
@@ -179,6 +181,9 @@ const NotebookRecordPicker = dynamic(
     ssr: false,
   },
 );
+const NotePagePicker = dynamic(() => import("@/components/notes/NotePagePicker"), {
+  ssr: false,
+});
 const HistorySessionPicker = dynamic(
   () => import("@/components/chat/HistorySessionPicker"),
   {
@@ -549,6 +554,7 @@ export default function ChatWorkspace() {
   ]);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [showNotebookPicker, setShowNotebookPicker] = useState(false);
+  const [showNotePagePicker, setShowNotePagePicker] = useState(false);
   const [showBookPicker, setShowBookPicker] = useState(false);
   const [showReadingPicker, setShowReadingPicker] = useState(false);
   const [showHistoryPicker, setShowHistoryPicker] = useState(false);
@@ -2451,6 +2457,32 @@ export default function ChatWorkspace() {
   const handleSelectNotebookPicker = useCallback(() => {
     setShowNotebookPicker(true);
   }, []);
+  const handleSelectNotePagesPicker = useCallback(() => {
+    setShowNotePagePicker(true);
+  }, []);
+  const handleCloseNotePagePicker = useCallback(() => {
+    setShowNotePagePicker(false);
+  }, []);
+  // The pages become chips in the composer, so the turn carries them as text
+  // rather than the model having to guess which page `search_notes` should
+  // find.
+  const handleApplyNotePages = useCallback((pages: NotePage[]) => {
+    const next = pages.flatMap((page) => {
+      const attachment = noteAttachment(page);
+      return attachment ? [attachment] : [];
+    });
+    if (!next.length) return;
+    setAttachments((prev) => [
+      ...prev,
+      ...next.filter(
+        (item) =>
+          !prev.some(
+            (existing) => existing.type === item.type && existing.text === item.text,
+          ),
+      ),
+    ]);
+    focusComposerRef.current?.();
+  }, []);
   const handleSelectBookPicker = useCallback(() => {
     setShowBookPicker(true);
   }, []);
@@ -3002,6 +3034,7 @@ export default function ChatWorkspace() {
                 onDraftTaskIdsChange={ids => setDraftTaskSelections(value => ({ ...value, [state.sessionKey]: ids }))}
                 onTasksLinked={ensureActivityPanelOpen}
                 onSelectNotebookPicker={handleSelectNotebookPicker}
+                onSelectNotePagesPicker={handleSelectNotePagesPicker}
                 onSelectBookPicker={handleSelectBookPicker}
                 onSelectReadingPicker={handleSelectReadingPicker}
                 onSelectHistoryPicker={handleSelectHistoryPicker}
@@ -3108,6 +3141,11 @@ export default function ChatWorkspace() {
               open={showNotebookPicker}
               onClose={handleCloseNotebookPicker}
               onApply={handleApplyNotebookRecords}
+            />
+            <NotePagePicker
+              open={showNotePagePicker}
+              onClose={handleCloseNotePagePicker}
+              onApply={handleApplyNotePages}
             />
             <BookReferencePicker
               open={showBookPicker}

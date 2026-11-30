@@ -7575,5 +7575,15 @@
   "Move {{page}} to trash": "Mettre « {{page}} » à la corbeille",
   "Deleted pages wait here. Restore one, or erase it for good.": "Les pages supprimées attendent ici. Restaurez-en une ou supprimez-la définitivement.",
   "Pages you delete from the notebook will show up here.": "Les pages que vous supprimez du carnet apparaîtront ici.",
-  "This page and its subpages will be erased. This cannot be undone.": "Cette page et ses sous-pages seront définitivement supprimées. Cette action est irréversible."
+  "This page and its subpages will be erased. This cannot be undone.": "Cette page et ses sous-pages seront définitivement supprimées. Cette action est irréversible.",
+  "Notebook page": "Page de notes",
+  "Remove notebook page": "Retirer la page de notes",
+  "Select notebook pages": "Choisir des pages de notes",
+  "Attach pages from your notebook to the next message.": "Joindre des pages de votre carnet au prochain message.",
+  "Search notebook pages…": "Rechercher des pages de notes…",
+  "No notebook pages yet.": "Aucune page de notes pour l’instant.",
+  "No matching pages.": "Aucune page correspondante.",
+  "Selected: {{n}}": "Sélection : {{n}}",
+  "Use Selected Pages ({{n}})": "Utiliser les pages sélectionnées ({{n}})",
+  "That page could not be loaded.": "Cette page n’a pas pu être chargée."
 }

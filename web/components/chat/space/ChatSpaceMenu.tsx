@@ -7,6 +7,7 @@ import {
   Bot,
   ChevronRight,
   Database,
+  FileText,
   Paperclip,
   UserRound,
 } from "lucide-react";
@@ -22,6 +23,7 @@ type SelectableSpaceKey =
   | "books"
   | "reading"
   | "notebooks"
+  | "note_pages"
   | "question_bank"
   | "persona"
   | "memory";
@@ -34,6 +36,8 @@ export interface ChatSpaceSelectionCounts {
   books: number;
   reading: number;
   notebooks: number;
+  /** Pages of the block-editor notebook attached to the message. */
+  notePages?: number;
   questionBank: number;
   persona: number;
   memory: number;
@@ -56,6 +60,8 @@ interface ChatSpaceMenuProps {
   agentsAvailable?: boolean;
   /** Show imported Reading materials on surfaces that wire its picker. */
   readingAvailable?: boolean;
+  /** Show notebook pages on surfaces that wire its picker. */
+  notePagesAvailable?: boolean;
   onSelectItem: (key: SelectableSpaceKey) => void;
 }
 
@@ -67,6 +73,7 @@ const ITEM_ORDER: SelectableSpaceKey[] = [
   "books",
   "reading",
   "notebooks",
+  "note_pages",
   "question_bank",
   "persona",
   "memory",
@@ -91,6 +98,8 @@ function countFor(
       return counts.reading;
     case "notebooks":
       return counts.notebooks;
+    case "note_pages":
+      return counts.notePages ?? 0;
     case "question_bank":
       return counts.questionBank;
     case "persona":
@@ -110,6 +119,7 @@ export default memo(function ChatSpaceMenu({
   personaAvailable = true,
   agentsAvailable = true,
   readingAvailable = false,
+  notePagesAvailable = false,
   onSelectItem,
 }: ChatSpaceMenuProps) {
   const { t } = useTranslation();
@@ -123,6 +133,7 @@ export default memo(function ChatSpaceMenu({
     if (key === "persona") return personaAvailable;
     if (key === "my_agents") return agentsAvailable;
     if (key === "reading") return readingAvailable;
+    if (key === "note_pages") return notePagesAvailable;
     return true;
   })
     .map((key) => {
@@ -166,6 +177,16 @@ export default memo(function ChatSpaceMenu({
           label: "Reading",
           description: "Reference imported reading sections in chat.",
           icon: BookMarked,
+        };
+      }
+      if (key === "note_pages") {
+        return {
+          key,
+          // Not "Notebook pages": the locale already renders that key as the
+          // page tree's own header ("Pages"), which reads as nothing in a menu.
+          label: "Notebook page",
+          description: "Attach pages from your notebook to the next message.",
+          icon: FileText,
         };
       }
       if (key === "persona") {

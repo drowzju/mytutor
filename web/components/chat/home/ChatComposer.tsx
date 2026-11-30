@@ -86,6 +86,7 @@ type SpaceSelectionCounts = {
   books: number;
   reading: number;
   notebooks: number;
+  notePages: number;
   questionBank: number;
   persona: number;
   memory: number;
@@ -98,7 +99,9 @@ import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
 import type { CapabilityDef } from "@/features/capabilities/presentation";
 import AttachmentProcessingStatus from "./AttachmentProcessingStatus";
 import { QuotedPassage } from "./QuotedPassage";
+import { NotePageChip } from "./NotePageChip";
 import { isQuoteAttachment, quoteText } from "@/lib/quote-attachments";
+import { isNoteAttachment, noteTitle } from "@/lib/note-attachments";
 import type { AttachmentProcessingItem } from "@/features/chat/selectors/attachment-processing";
 import Tooltip from "@/shared/ui/Tooltip";
 import { useCapabilityLabel } from "@/features/ui-layout/tokens";
@@ -262,6 +265,7 @@ export default memo(function ChatComposer({
   onToggleKB,
   onSelectLLM,
   onSelectNotebookPicker,
+  onSelectNotePagesPicker,
   onSelectBookPicker,
   onSelectReadingPicker,
   onSelectHistoryPicker,
@@ -401,6 +405,8 @@ export default memo(function ChatComposer({
   onToggleKB: (name: string) => void;
   onSelectLLM: (selection: LLMSelection | null) => void;
   onSelectNotebookPicker: () => void;
+  /** Opens the notebook-page picker; omitted where the surface has no notes. */
+  onSelectNotePagesPicker?: () => void;
   onSelectBookPicker: () => void;
   onSelectReadingPicker?: () => void;
   onSelectHistoryPicker: () => void;
@@ -1028,14 +1034,16 @@ export default memo(function ChatComposer({
       0,
     ),
     notebooks: selectedNotebookRecords.length,
+    notePages: attachments.filter(isNoteAttachment).length,
     questionBank: selectedQuestionEntries.length,
     persona: selectedPersona ? 1 : 0,
     memory: selectedMemoryFiles.length,
   };
   // One selection summary for files, references, and conversation resources.
   const contextTreeItems: ContextTreeItem[] = [
-    // Quotes are drawn as passages above the input, not listed as files.
-    ...attachments.flatMap((file, index): ContextTreeItem[] => isQuoteAttachment(file) ? [] : [{key:`file-${index}`, icon:Paperclip, kind:t("Attach files"),label:file.filename,thumbnailUrl:file.type === "image" ? file.previewUrl : undefined,onClick:()=>onPreviewAttachment?.(index),onRemove:()=>onRemoveAttachment(index)}]),
+    // Quotes and notebook pages are drawn as their own chips above the input,
+    // not listed as files.
+    ...attachments.flatMap((file, index): ContextTreeItem[] => isQuoteAttachment(file) || isNoteAttachment(file) ? [] : [{key:`file-${index}`, icon:Paperclip, kind:t("Attach files"),label:file.filename,thumbnailUrl:file.type === "image" ? file.previewUrl : undefined,onClick:()=>onPreviewAttachment?.(index),onRemove:()=>onRemoveAttachment(index)}]),
     ...selectedKnowledgeBases.map((id): ContextTreeItem => ({key:`kb-${id}`,icon:Database,kind:t("Knowledge"),label:knowledgeBases.find(kb=>knowledgeBaseRef(kb)===id)?.name || id,onRemove:()=>onToggleKB(id)})),
     ...selectedBookReferences.map((book): ContextTreeItem => ({
       key: `book-${book.bookId}`,
@@ -1381,6 +1389,12 @@ export default memo(function ChatComposer({
                 quote={quoteText(file)}
                 onRemove={() => onRemoveAttachment(index)}
               />
+            ) : isNoteAttachment(file) ? (
+              <NotePageChip
+                key={`note-${index}`}
+                title={noteTitle(file)}
+                onRemove={() => onRemoveAttachment(index)}
+              />
             ) : null,
           )}
           <SelectedResources items={contextTreeItems}/>
@@ -1404,6 +1418,7 @@ export default memo(function ChatComposer({
             onSelectAttach={handlePickFiles}
             agentsAvailable={agentsAvailable}
             onSelectNotebookPicker={onSelectNotebookPicker}
+            onSelectNotePagesPicker={onSelectNotePagesPicker}
             onSelectBookPicker={onSelectBookPicker}
             onSelectReadingPicker={onSelectReadingPicker}
             onSelectHistoryPicker={onSelectHistoryPicker}
@@ -1464,6 +1479,7 @@ export default memo(function ChatComposer({
                         personaAvailable={!onPersonaSelectionChange}
                         agentsAvailable={agentsAvailable}
                         readingAvailable={Boolean(onSelectReadingPicker)}
+                        notePagesAvailable={Boolean(onSelectNotePagesPicker)}
                         onSelectItem={(key) => {
                           onSetSpaceMenuOpen(false);
                           if (key === "attach") handlePickFiles();
@@ -1473,6 +1489,8 @@ export default memo(function ChatComposer({
                           else if (key === "books") onSelectBookPicker();
                           else if (key === "reading") onSelectReadingPicker?.();
                           else if (key === "notebooks") onSelectNotebookPicker();
+                          else if (key === "note_pages")
+                            onSelectNotePagesPicker?.();
                           else if (key === "question_bank")
                             onSelectQuestionBankPicker();
                           else if (key === "persona") onSelectPersonaPicker();

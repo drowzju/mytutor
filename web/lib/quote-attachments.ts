@@ -36,7 +36,7 @@ export function isQuoteAttachment(
   return attachment?.type === QUOTE_ATTACHMENT_TYPE;
 }
 
-function utf8ToBase64(text: string): string {
+export function utf8ToBase64(text: string): string {
   const bytes = new TextEncoder().encode(text);
   let binary = "";
   for (let i = 0; i < bytes.length; i += 0x8000) {
@@ -45,7 +45,7 @@ function utf8ToBase64(text: string): string {
   return btoa(binary);
 }
 
-function base64ToUtf8(value: string): string {
+export function base64ToUtf8(value: string): string {
   try {
     const binary = atob(value);
     const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));

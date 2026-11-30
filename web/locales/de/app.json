@@ -6670,5 +6670,15 @@
   "Move {{page}} to trash": "„{{page}}“ in den Papierkorb verschieben",
   "Deleted pages wait here. Restore one, or erase it for good.": "Gelöschte Seiten warten hier. Stelle eine wieder her oder lösche sie endgültig.",
   "Pages you delete from the notebook will show up here.": "Seiten, die du im Notizbuch löschst, erscheinen hier.",
-  "This page and its subpages will be erased. This cannot be undone.": "Diese Seite und ihre Unterseiten werden endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+  "This page and its subpages will be erased. This cannot be undone.": "Diese Seite und ihre Unterseiten werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+  "Notebook page": "Notizseite",
+  "Remove notebook page": "Notizseite entfernen",
+  "Select notebook pages": "Notizseiten auswählen",
+  "Attach pages from your notebook to the next message.": "Hänge Seiten aus deinem Notizbuch an die nächste Nachricht an.",
+  "Search notebook pages…": "Notizseiten durchsuchen…",
+  "No notebook pages yet.": "Noch keine Notizseiten.",
+  "No matching pages.": "Keine passenden Seiten.",
+  "Selected: {{n}}": "Ausgewählt: {{n}}",
+  "Use Selected Pages ({{n}})": "Ausgewählte Seiten verwenden ({{n}})",
+  "That page could not be loaded.": "Diese Seite konnte nicht geladen werden."
 }

@@ -56,7 +56,14 @@ from .._turn_runtime_shared import (
     _TurnExecution,
     _workspace_mode,
 )
-from ..quote_attachments import is_quote, quote_block, read_quotes, with_quotes
+from ..quote_attachments import (
+    is_inline,
+    note_block,
+    quote_block,
+    read_notes,
+    read_quotes,
+    with_inline,
+)
 from .inbox import TurnInbox
 
 if TYPE_CHECKING:
@@ -378,14 +385,15 @@ class TurnExecutor:
             # every PDF's result with the configured parser output. Running the
             # configured parser regardless of a native text layer is what lets
             # OCR/layout engines see scanned pages and figures.
-            # A quote is text the learner pointed at, not a document: read it
-            # back as-is and keep it out of extraction.
+            # A quote or a notebook page is text the learner pointed at, not a
+            # document: read it back as-is and keep it out of extraction.
             quotes = read_quotes(attachment_records)
-            quote_records = [r for r in attachment_records if is_quote(r)]
+            notes = read_notes(attachment_records)
+            inline_records = [r for r in attachment_records if is_inline(r)]
             document_texts, attachment_records = extract_documents_from_records(
-                [r for r in attachment_records if not is_quote(r)]
+                [r for r in attachment_records if not is_inline(r)]
             )
-            attachment_records = quote_records + attachment_records
+            attachment_records = inline_records + attachment_records
             pdf_records = [
                 record
                 for record in attachment_records
@@ -685,7 +693,9 @@ class TurnExecutor:
                     language=str(payload.get("language", "en") or "en"),
                 )
                 source_manifest_text, source_index = render_manifest(inventory)
-                effective_user_message = with_quotes(raw_user_content, quotes)
+                effective_user_message = with_inline(
+                    raw_user_content, quotes=quotes, notes=notes
+                )
             else:
                 if notebook_references:
                     referenced_records = get_notebook_manager().get_records_by_references(
@@ -793,6 +803,8 @@ class TurnExecutor:
 
                 effective_user_message = raw_user_content
                 context_parts: list[str] = []
+                if notes:
+                    context_parts.append(note_block(notes))
                 if quotes:
                     context_parts.append(quote_block(quotes))
                 if document_texts:

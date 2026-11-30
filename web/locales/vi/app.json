@@ -6670,5 +6670,15 @@
   "Move {{page}} to trash": "Chuyển “{{page}}” vào thùng rác",
   "Deleted pages wait here. Restore one, or erase it for good.": "Các trang đã xóa được lưu ở đây. Hãy khôi phục một trang hoặc xóa vĩnh viễn.",
   "Pages you delete from the notebook will show up here.": "Những trang bạn xóa khỏi sổ tay sẽ xuất hiện ở đây.",
-  "This page and its subpages will be erased. This cannot be undone.": "Trang này và các trang con sẽ bị xóa vĩnh viễn. Không thể hoàn tác."
+  "This page and its subpages will be erased. This cannot be undone.": "Trang này và các trang con sẽ bị xóa vĩnh viễn. Không thể hoàn tác.",
+  "Notebook page": "Trang sổ tay",
+  "Remove notebook page": "Bỏ trang sổ tay",
+  "Select notebook pages": "Chọn trang sổ tay",
+  "Attach pages from your notebook to the next message.": "Đính kèm các trang trong sổ tay vào tin nhắn tiếp theo.",
+  "Search notebook pages…": "Tìm trang sổ tay…",
+  "No notebook pages yet.": "Chưa có trang sổ tay nào.",
+  "No matching pages.": "Không có trang nào khớp.",
+  "Selected: {{n}}": "Đã chọn: {{n}}",
+  "Use Selected Pages ({{n}})": "Dùng các trang đã chọn ({{n}})",
+  "That page could not be loaded.": "Không tải được trang này."
 }

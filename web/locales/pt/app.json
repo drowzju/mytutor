@@ -6688,5 +6688,15 @@
   "Move {{page}} to trash": "Mover «{{page}}» para a lixeira",
   "Deleted pages wait here. Restore one, or erase it for good.": "As páginas excluídas ficam aqui. Restaure uma ou exclua-a definitivamente.",
   "Pages you delete from the notebook will show up here.": "As páginas que você excluir do caderno aparecerão aqui.",
-  "This page and its subpages will be erased. This cannot be undone.": "Esta página e as suas subpáginas serão excluídas definitivamente. Isto não pode ser desfeito."
+  "This page and its subpages will be erased. This cannot be undone.": "Esta página e as suas subpáginas serão excluídas definitivamente. Isto não pode ser desfeito.",
+  "Notebook page": "Página do caderno",
+  "Remove notebook page": "Remover a página do caderno",
+  "Select notebook pages": "Escolher páginas do caderno",
+  "Attach pages from your notebook to the next message.": "Anexe páginas do seu caderno à próxima mensagem.",
+  "Search notebook pages…": "Pesquisar páginas do caderno…",
+  "No notebook pages yet.": "Ainda não há páginas do caderno.",
+  "No matching pages.": "Nenhuma página correspondente.",
+  "Selected: {{n}}": "Selecionadas: {{n}}",
+  "Use Selected Pages ({{n}})": "Usar as páginas selecionadas ({{n}})",
+  "That page could not be loaded.": "Não foi possível carregar esta página."
 }
