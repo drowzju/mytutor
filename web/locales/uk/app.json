@@ -6702,5 +6702,11 @@
   "No matching pages.": "Немає відповідних сторінок.",
   "Selected: {{n}}": "Вибрано: {{n}}",
   "Use Selected Pages ({{n}})": "Використати вибрані сторінки ({{n}})",
-  "That page could not be loaded.": "Не вдалося завантажити цю сторінку."
+  "That page could not be loaded.": "Не вдалося завантажити цю сторінку.",
+  "Chat about this page": "Поговорити про цю сторінку",
+  "This page travels with every message": "Ця сторінка супроводжує кожне повідомлення",
+  "Ask anything about this page…": "Запитайте мене про будь-що на цій сторінці…",
+  "Message DeepTutor": "Повідомлення для DeepTutor",
+  "Explain this page": "Поясніть цю сторінку",
+  "What should I learn next?": "Що мені вивчити далі?"
 }

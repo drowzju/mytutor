@@ -6680,5 +6680,11 @@
   "No matching pages.": "Eşleşen sayfa yok.",
   "Selected: {{n}}": "Seçili: {{n}}",
   "Use Selected Pages ({{n}})": "Seçili sayfaları kullan ({{n}})",
-  "That page could not be loaded.": "Bu sayfa yüklenemedi."
+  "That page could not be loaded.": "Bu sayfa yüklenemedi.",
+  "Chat about this page": "Bu sayfa hakkında sohbet et",
+  "This page travels with every message": "Bu sayfa her mesajla birlikte gider",
+  "Ask anything about this page…": "Bu sayfa hakkında bana her şeyi sor…",
+  "Message DeepTutor": "DeepTutor'a mesaj",
+  "Explain this page": "Bu sayfayı açıkla",
+  "What should I learn next?": "Bundan sonra ne öğrenmeliyim?"
 }

@@ -426,3 +426,27 @@
 .dt-note-composer-send.is-stop {
   background: var(--foreground);
 }
+
+/* What the page's chat card is about: the page, carried with every message. */
+.dt-note-chat-ref {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin: 0 14px 8px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 6%, var(--secondary));
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.dt-note-chat-ref > svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+.dt-note-chat-ref > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

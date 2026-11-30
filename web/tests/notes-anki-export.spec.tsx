@@ -53,8 +53,10 @@ function openMenu(blocks: NoteBlock[] | null) {
       embedded
       treeOpen={false}
       companionOpen={false}
+      chatOpen={false}
       onToggleTree={vi.fn()}
       onToggleCompanion={vi.fn()}
+      onToggleChat={vi.fn()}
       onNavigate={vi.fn()}
       onOpenPage={vi.fn()}
       onCreatePage={vi.fn()}

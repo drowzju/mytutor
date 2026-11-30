@@ -6681,5 +6681,11 @@
   "No matching pages.": "没有匹配的页面。",
   "Selected: {{n}}": "已选：{{n}}",
   "Use Selected Pages ({{n}})": "使用选中的页面（{{n}}）",
-  "That page could not be loaded.": "这个页面加载失败了。"
+  "That page could not be loaded.": "这个页面加载失败了。",
+  "Chat about this page": "就这一页聊天",
+  "This page travels with every message": "这一页会随每条消息一起发送",
+  "Ask anything about this page…": "关于这一页随便问…",
+  "Message DeepTutor": "给 DeepTutor 发消息",
+  "Explain this page": "讲讲这一页",
+  "What should I learn next?": "接下来该学什么？"
 }

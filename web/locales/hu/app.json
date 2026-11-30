@@ -6680,5 +6680,11 @@
   "No matching pages.": "Nincs megfelelő oldal.",
   "Selected: {{n}}": "Kiválasztva: {{n}}",
   "Use Selected Pages ({{n}})": "Kiválasztott oldalak használata ({{n}})",
-  "That page could not be loaded.": "Ezt az oldalt nem sikerült betölteni."
+  "That page could not be loaded.": "Ezt az oldalt nem sikerült betölteni.",
+  "Chat about this page": "Beszélj erről az oldalról",
+  "This page travels with every message": "Ez az oldal minden üzenettel együtt megy",
+  "Ask anything about this page…": "Kérdezz bármit erről az oldalról…",
+  "Message DeepTutor": "Üzenet a DeepTutor-nak",
+  "Explain this page": "Magyarázd el ezt az oldalt",
+  "What should I learn next?": "Mit tanuljak legközelebb?"
 }

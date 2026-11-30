@@ -34,6 +34,7 @@ import NotePageTree from './NotePageTree'
 import './note-workspace.css'
 import NotePageHead from './NotePageHead'
 import NoteTopBar, { type NoteSaveStatus } from './NoteTopBar'
+import NoteChatCard from './NoteChatCard'
 import NoteOutline from './NoteOutline'
 import { blockLineCenter } from './NoteThreadMarkers'
 import { foldIntoOrb } from '../model/fold-motion'
@@ -70,6 +71,8 @@ export default function NoteWorkspace({
   const [reviewErrors, setReviewErrors] = useState<Record<string, string>>({})
   const [status, setStatus] = useState<NoteSaveStatus>('Saved')
   const [tree, setTreeOpen] = useState(false)
+  // The page's free chat, as a card beside it.
+  const [chatOpen, setChatOpen] = useState(false)
   const [outlineOpen, setOutlineOpenState] = useState(true)
   const setOutlineOpen = (open: boolean) => {
     setOutlineOpenState(open)
@@ -348,6 +351,16 @@ export default function NoteWorkspace({
     [threads]
   )
   const focused = focus && threads.open && focus.key === threads.open.key ? focus.blockId : null
+  /* What the chat card references: the page as it is now, saved first so the
+     reference is what the learner is looking at. */
+  const readPage = useCallback(async () => {
+    try {
+      await flush()
+    } catch {
+      /* A failed save must not stop the conversation; the last saved text goes. */
+    }
+    return latest.current?.content || ''
+  }, [flush])
   const askAtCursor = useCallback(
     (prompt?: string) => {
       const blockId = editor.current?.cursorBlockId() || latest.current?.blocks?.[0]?.id
@@ -389,6 +402,23 @@ export default function NoteWorkspace({
       threads.close
     )
   }, [threads])
+  /* The chat card and Dito's panel share the same slot: one closes when the
+     other opens. */
+  const toggleChat = useCallback(() => {
+    if (chatOpen) {
+      setChatOpen(false)
+      return
+    }
+    foldPanel()
+    setChatOpen(true)
+  }, [chatOpen, foldPanel])
+  const toggleCompanion = useCallback(() => {
+    if (threads.open) foldPanel()
+    else {
+      setChatOpen(false)
+      askAtCursor()
+    }
+  }, [askAtCursor, foldPanel, threads.open])
   useEffect(() => {
     const el = root.current
     const generate = (event: Event) => {
@@ -641,8 +671,10 @@ export default function NoteWorkspace({
         embedded={embedded}
         treeOpen={tree}
         companionOpen={Boolean(threads.open)}
+        chatOpen={chatOpen}
         onToggleTree={() => setTree(!tree)}
-        onToggleCompanion={() => (threads.open ? foldPanel() : askAtCursor())}
+        onToggleCompanion={toggleCompanion}
+        onToggleChat={toggleChat}
         onNavigate={navigate}
         onOpenPage={id => void openPage(id)}
         onCreatePage={() => void createPage()}
@@ -772,7 +804,18 @@ export default function NoteWorkspace({
             </div>
           )}
         </main>
-        {threads.open && owner && Companion && (
+        {chatOpen && (
+          <div className="dt-note-companion-slot">
+            <NoteChatCard
+              pageId={docId}
+              pageTitle={page?.title || ''}
+              owner={owner}
+              readPage={readPage}
+              onClose={() => setChatOpen(false)}
+            />
+          </div>
+        )}
+        {!chatOpen && threads.open && owner && Companion && (
           <div ref={slot} className="dt-note-companion-slot">
             <Companion
               key={threads.open.key}

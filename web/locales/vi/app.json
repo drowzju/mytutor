@@ -6680,5 +6680,11 @@
   "No matching pages.": "Không có trang nào khớp.",
   "Selected: {{n}}": "Đã chọn: {{n}}",
   "Use Selected Pages ({{n}})": "Dùng các trang đã chọn ({{n}})",
-  "That page could not be loaded.": "Không tải được trang này."
+  "That page could not be loaded.": "Không tải được trang này.",
+  "Chat about this page": "Trò chuyện về trang này",
+  "This page travels with every message": "Trang này đi kèm mọi tin nhắn",
+  "Ask anything about this page…": "Hỏi tôi bất cứ điều gì về trang này…",
+  "Message DeepTutor": "Tin nhắn cho DeepTutor",
+  "Explain this page": "Giải thích trang này",
+  "What should I learn next?": "Tiếp theo tôi nên học gì?"
 }

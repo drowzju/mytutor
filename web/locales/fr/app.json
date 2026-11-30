@@ -7585,5 +7585,11 @@
   "No matching pages.": "Aucune page correspondante.",
   "Selected: {{n}}": "Sélection : {{n}}",
   "Use Selected Pages ({{n}})": "Utiliser les pages sélectionnées ({{n}})",
-  "That page could not be loaded.": "Cette page n’a pas pu être chargée."
+  "That page could not be loaded.": "Cette page n’a pas pu être chargée.",
+  "Chat about this page": "Discuter de cette page",
+  "This page travels with every message": "Cette page accompagne chaque message",
+  "Ask anything about this page…": "Pose-moi toutes tes questions sur cette page…",
+  "Message DeepTutor": "Message à DeepTutor",
+  "Explain this page": "Explique cette page",
+  "What should I learn next?": "Que dois-je apprendre ensuite ?"
 }

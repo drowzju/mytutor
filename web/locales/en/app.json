@@ -6681,5 +6681,11 @@
   "No matching pages.": "No matching pages.",
   "Selected: {{n}}": "Selected: {{n}}",
   "Use Selected Pages ({{n}})": "Use Selected Pages ({{n}})",
-  "That page could not be loaded.": "That page could not be loaded."
+  "That page could not be loaded.": "That page could not be loaded.",
+  "Chat about this page": "Chat about this page",
+  "This page travels with every message": "This page travels with every message",
+  "Ask anything about this page…": "Ask anything about this page…",
+  "Message DeepTutor": "Message DeepTutor",
+  "Explain this page": "Explain this page",
+  "What should I learn next?": "What should I learn next?"
 }

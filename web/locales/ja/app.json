@@ -6680,5 +6680,11 @@
   "No matching pages.": "一致するページがありません。",
   "Selected: {{n}}": "選択中: {{n}}",
   "Use Selected Pages ({{n}})": "選択したページを使う（{{n}}）",
-  "That page could not be loaded.": "このページを読み込めませんでした。"
+  "That page could not be loaded.": "このページを読み込めませんでした。",
+  "Chat about this page": "このページについてチャット",
+  "This page travels with every message": "このページの全文が毎回のメッセージに付きます",
+  "Ask anything about this page…": "このページについて何でも質問…",
+  "Message DeepTutor": "DeepTutor にメッセージ",
+  "Explain this page": "このページを解説して",
+  "What should I learn next?": "次は何を学ぶべき？"
 }

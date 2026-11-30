@@ -691,5 +691,11 @@
   "No matching pages.": "일치하는 페이지가 없습니다.",
   "Selected: {{n}}": "선택됨: {{n}}",
   "Use Selected Pages ({{n}})": "선택한 페이지 사용 ({{n}})",
-  "That page could not be loaded.": "이 페이지를 불러오지 못했습니다."
+  "That page could not be loaded.": "이 페이지를 불러오지 못했습니다.",
+  "Chat about this page": "이 페이지에 대해 대화하기",
+  "This page travels with every message": "이 페이지는 모든 메시지에 함께 첨부됩니다",
+  "Ask anything about this page…": "이 페이지에 대해 무엇이든 물어보세요…",
+  "Message DeepTutor": "DeepTutor에게 메시지",
+  "Explain this page": "이 페이지를 설명해줘",
+  "What should I learn next?": "다음에는 무엇을 배워야 할까?"
 }

@@ -11,6 +11,7 @@ import {
   CornerUpRight,
   FileDown,
   FileText,
+  MessagesSquare,
   MoreHorizontal,
   PanelLeft,
   Pin,
@@ -55,8 +56,10 @@ export default function NoteTopBar({
   embedded,
   treeOpen,
   companionOpen,
+  chatOpen,
   onToggleTree,
   onToggleCompanion,
+  onToggleChat,
   onNavigate,
   onOpenPage,
   onCreatePage,
@@ -72,8 +75,11 @@ export default function NoteTopBar({
   embedded: boolean
   treeOpen: boolean
   companionOpen: boolean
+  /** The page's free chat is open beside it. */
+  chatOpen: boolean
   onToggleTree: () => void
   onToggleCompanion: () => void
+  onToggleChat: () => void
   onNavigate: (event: MouseEvent<HTMLAnchorElement>, id: string) => void
   /** Opens another page from the page switcher, saving this one first. */
   onOpenPage: (id: string) => void
@@ -191,6 +197,16 @@ export default function NoteTopBar({
         <Sparkles size={14} strokeWidth={1.8} />
         {t('Ask Dito')}
       </button>
+      {!embedded && (
+        <button
+          className={`dt-note-ask ${chatOpen ? 'is-active' : ''}`}
+          aria-pressed={chatOpen}
+          onClick={onToggleChat}
+        >
+          <MessagesSquare size={14} strokeWidth={1.8} />
+          {t('Chat')}
+        </button>
+      )}
       <div ref={menu} className="relative">
         <Tooltip label={t('More')} side="bottom" suppressed={open}>
           <button

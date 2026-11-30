@@ -6698,5 +6698,11 @@
   "No matching pages.": "Nenhuma página correspondente.",
   "Selected: {{n}}": "Selecionadas: {{n}}",
   "Use Selected Pages ({{n}})": "Usar as páginas selecionadas ({{n}})",
-  "That page could not be loaded.": "Não foi possível carregar esta página."
+  "That page could not be loaded.": "Não foi possível carregar esta página.",
+  "Chat about this page": "Conversar sobre esta página",
+  "This page travels with every message": "Esta página acompanha cada mensagem",
+  "Ask anything about this page…": "Pergunte-me o que quiser sobre esta página…",
+  "Message DeepTutor": "Mensagem para o DeepTutor",
+  "Explain this page": "Explique esta página",
+  "What should I learn next?": "O que devo aprender a seguir?"
 }
