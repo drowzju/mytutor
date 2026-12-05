@@ -16,15 +16,37 @@ import { toolResultScope } from "@/lib/tool-event";
 /** Event name the reader pane listens on. */
 export const READER_ACTION_EVENT = "dt:reader-action";
 /**
- * Fired once a turn finishes, saying whether it ever moved the reader.
+ * Fired once a turn finishes, saying whether the pane is already where this
+ * turn points.
  *
  * The model is asked to call `reader_goto` for each passage it discusses, and
  * mostly does — but not always, and a turn that cites `[p.5]` while the reader
  * sits on page 1 looks broken regardless of whose fault it is. The pane uses
  * this to fall back to the first citation in the answer, so the view follows the
  * *answer* rather than the model's diligence.
+ *
+ * A turn asked about a selection reports `moved: true` even though nothing
+ * moved: the reader is already on the passage the question was about.
  */
 export const READER_TURN_END_EVENT = "dt:reader-turn-end";
+
+/**
+ * Whether the turn now streaming was asked about a selected passage.
+ *
+ * Such a turn must not move the reader. The learner was already looking at
+ * that passage when they pressed Translate / Explain / Guide, so following the
+ * answer's `reader_goto` scrolls the page out from under them — and on a PDF
+ * paints the persistent `dt-reader-flash` tint over the very words they had
+ * selected, which reads as a selection that cannot be cleared. Set when the
+ * turn is sent (the chat adapter knows whether it carries a selection) and
+ * cleared when it ends, so the next turn follows as usual.
+ */
+let followMuted = false;
+
+/** Told at send time whether this turn carries a selected passage. */
+export function muteReaderFollow(muted: boolean): void {
+  followMuted = muted;
+}
 
 /** Turns that have already moved the reader, so the fallback stays quiet. */
 const movedTurns = new Set<string>();
@@ -96,7 +118,13 @@ export function forwardReaderAction(event: {
 
   const payload = readerActionFrom(event);
   if (payload) {
-    if (payload.reader_action === "goto") rememberMoved(turnId);
+    if (payload.reader_action === "goto") {
+      // Counted as having moved even when it is dropped: the turn-end citation
+      // fallback would otherwise scroll to the first citation of an answer the
+      // learner never asked to be moved for.
+      rememberMoved(turnId);
+      if (followMuted) return;
+    }
     window.dispatchEvent(
       new CustomEvent(READER_ACTION_EVENT, { detail: payload }),
     );
@@ -104,8 +132,13 @@ export function forwardReaderAction(event: {
   }
 
   if (event?.type === "done") {
-    const moved = turnId ? movedTurns.has(turnId) : false;
+    // A selection turn counts as moved even when it never asked to move: the
+    // reader was already on the passage the question was about, and the
+    // citation fallback below would otherwise jump to the answer's first
+    // citation — moving the page after all.
+    const moved = followMuted || (turnId ? movedTurns.has(turnId) : false);
     movedTurns.delete(turnId);
+    followMuted = false;
     window.dispatchEvent(
       new CustomEvent(READER_TURN_END_EVENT, { detail: { moved } }),
     );
@@ -114,5 +147,6 @@ export function forwardReaderAction(event: {
 
 /** Test seam: forget which turns have moved the reader. */
 export function resetReaderActionTracking(): void {
+  followMuted = false;
   movedTurns.clear();
 }

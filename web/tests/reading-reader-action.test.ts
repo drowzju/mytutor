@@ -134,8 +134,10 @@ test("tolerates malformed metadata", () => {
 // of whose fault it is. The pane needs to know whether the turn ever moved it.
 
 import {
+  READER_ACTION_EVENT,
   READER_TURN_END_EVENT,
   forwardReaderAction,
+  muteReaderFollow,
   resetReaderActionTracking,
 } from "../lib/reading-reader-action";
 
@@ -244,5 +246,62 @@ test("annotate alone does not count as having moved the reader", () => {
       seen.find((e) => e.type === READER_TURN_END_EVENT)?.detail,
       { moved: false },
     );
+  });
+});
+
+// ── Selection turns ─────────────────────────────────────────────────────────
+// Translate / Explain / Guide send the passage the learner just selected, so
+// the reader is already on it. Following the answer's reader_goto would scroll
+// the page away from that passage — and on a PDF paint the persistent flash
+// over the words they had selected, which looks like a stuck selection.
+
+const gotoEvents = (seen: Array<{ type: string; detail: unknown }>) =>
+  seen.filter((e) => e.type === READER_ACTION_EVENT);
+
+test("a turn asked about a selected passage leaves the reader where it is", () => {
+  resetReaderActionTracking();
+  withWindow((seen) => {
+    muteReaderFollow(true);
+    forwardReaderAction(gotoEvent("turn-5"));
+    assert.equal(gotoEvents(seen).length, 0);
+    forwardReaderAction({ type: "done", turn_id: "turn-5" });
+    // Still reported as moved: the citation fallback must stay quiet too, or
+    // the pane jumps to the answer's first citation instead.
+    assert.deepEqual(
+      seen.find((e) => e.type === READER_TURN_END_EVENT)?.detail,
+      { moved: true },
+    );
+  });
+});
+
+test("a selection turn keeps the citation fallback quiet even without a goto", () => {
+  resetReaderActionTracking();
+  withWindow((seen) => {
+    muteReaderFollow(true);
+    forwardReaderAction({ type: "content", turn_id: "turn-9" });
+    forwardReaderAction({ type: "done", turn_id: "turn-9" });
+    assert.deepEqual(
+      seen.find((e) => e.type === READER_TURN_END_EVENT)?.detail,
+      { moved: true },
+    );
+  });
+});
+
+test("the next turn follows again once the selection turn ends", () => {
+  resetReaderActionTracking();
+  withWindow((seen) => {
+    muteReaderFollow(true);
+    forwardReaderAction({ type: "done", turn_id: "turn-6" });
+    forwardReaderAction(gotoEvent("turn-7"));
+    assert.equal(gotoEvents(seen).length, 1);
+  });
+});
+
+test("a turn without a selection still moves the reader", () => {
+  resetReaderActionTracking();
+  withWindow((seen) => {
+    muteReaderFollow(false);
+    forwardReaderAction(gotoEvent("turn-8"));
+    assert.equal(gotoEvents(seen).length, 1);
   });
 });

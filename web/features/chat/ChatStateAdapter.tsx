@@ -96,7 +96,7 @@ import {
   type LLMOption,
 } from "@/lib/llm-options";
 import { notify } from "@/lib/notifications";
-import { forwardReaderAction } from "@/lib/reading-reader-action";
+import { forwardReaderAction, muteReaderFollow } from "@/lib/reading-reader-action";
 import {
   normalizeReadingMaterialId,
   normalizeReadingMaterialRevision,
@@ -3571,6 +3571,13 @@ export function ChatStateAdapterProvider({
           return false;
         }
       }
+      // A turn asked about a selected passage already has that passage on
+      // screen: the reader must not follow the answer's `reader_goto` away
+      // from it (see reading-reader-action). The chat is the one place that
+      // knows whether this turn carries a selection, whichever surface sent
+      // it — the popover's Translate/Explain/Guide, or the composer with a
+      // quoted passage attached.
+      muteReaderFollow(Boolean(effectiveReadingSelection?.quote));
       return sendThroughRunner(key, command);
     },
     [makeDraftKey, sendThroughRunner, ensureRunner],
